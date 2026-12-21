@@ -99,6 +99,9 @@ async function loadUploadedChapters() {
         if (!res.ok) return;
         const data = await res.json();
         uploadedChapters = new Set(data.map(ch => Number(ch)));
+        console.log('업로드된 챕터:', uploadedChapters.size, '개');
+        console.log('21화 업로드 여부:', uploadedChapters.has(21));
+        console.log('22화 업로드 여부:', uploadedChapters.has(22));
     } catch (e) {
         console.error('챕터 목록 로드 실패:', e);
     }
