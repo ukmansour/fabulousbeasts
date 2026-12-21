@@ -221,10 +221,10 @@ function renderPages(pages) {
                 <img class="img-s3" src="${base3}.jpg${v}" style="width:100%;display:block;"
                      onload="this.closest('.manga-page-row').querySelector('.manga-ab-wrap').style.display='none';"
                      onerror="this.style.display='none'; this.closest('.manga-page-row').querySelector('.manga-ab-wrap').style.display='flex';">
-                <div class="manga-ab-wrap" style="display:none;width:100%;display:flex;">
-                    <img src="${base1}_a.jpg${v}" style="flex:1;width:50%;display:block;"
+                <div class="manga-ab-wrap" style="display:none;width:100%;flex-direction:column;">
+                    <img src="${base1}_a.jpg${v}" style="width:100%;display:block;"
                          onerror="this.src='${base2}_a.jpg${v}'; this.onerror=function(){this.src='${base3}_a.jpg${v}';this.onerror=null;};">
-                    <img src="${base1}_b.jpg${v}" style="flex:1;width:50%;display:block;"
+                    <img src="${base1}_b.jpg${v}" style="width:100%;display:block;"
                          onerror="this.src='${base2}_b.jpg${v}'; this.onerror=function(){this.src='${base3}_b.jpg${v}';this.onerror=null;};">
                 </div>
             </div>
