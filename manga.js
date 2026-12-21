@@ -453,5 +453,8 @@ document.addEventListener('click', e => {
         document.getElementById('chapter-group-select').value = g;
         renderChapterList(g);
         selectChapter(ch);
+    } else {
+        // URL에 chapter 파라미터가 없으면 자동으로 1화 재생
+        selectChapter(1);
     }
 })();
