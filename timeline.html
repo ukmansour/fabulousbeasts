@@ -54,10 +54,31 @@
         <section class="timeline-section" style="margin-top: 3rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                 <h2 class="section-title" style="margin: 0;">타임라인 문서</h2>
-                <a href="edit.html#타임라인" id="edit-timeline-btn" class="nav-link" style="display: none; background: var(--primary-color); color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; font-size: 0.9rem;">편집</a>
+                <button id="edit-timeline-btn" class="nav-link" style="display: none; background: var(--primary-color); color: white; padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.9rem;">편집</button>
             </div>
-            <div id="timeline-document-content" class="wiki-content" style="background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; min-height: 300px;">
+            <!-- 읽기 모드 -->
+            <div id="timeline-document-view" class="wiki-content" style="background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; min-height: 300px;">
                 <p style="color: #999; text-align: center; padding: 3rem;">문서를 불러오는 중...</p>
+            </div>
+            <!-- 편집 모드 -->
+            <div id="timeline-document-edit" style="display: none; background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                <div class="editor-toolbar" style="display: flex; gap: 0.2rem; background: #f1f1f1; padding: 0.4rem; border: 1px solid #ddd; border-bottom: none; flex-wrap: wrap; position: sticky; top: 46px; z-index: 10;">
+                    <button type="button" class="toolbar-btn" data-insert="## " style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">제목</button>
+                    <button type="button" class="toolbar-btn" data-insert="### " style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">소제목</button>
+                    <button type="button" class="toolbar-btn" data-wrap="**" style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">굵게</button>
+                    <button type="button" class="toolbar-btn" data-wrap="*" style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">기울임</button>
+                    <button type="button" class="toolbar-btn" data-insert="[링크 텍스트](URL)" style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">링크</button>
+                    <button type="button" class="toolbar-btn" data-insert="![이미지 설명](이미지 URL)" style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">이미지</button>
+                    <button type="button" class="toolbar-btn" data-insert="- " style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">목록</button>
+                    <button type="button" class="toolbar-btn" data-insert="1. " style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">번호 목록</button>
+                    <button type="button" class="toolbar-btn" data-insert="---" style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">구분선</button>
+                    <button type="button" class="toolbar-btn" data-wrap="`" style="background: white; border: 1px solid #ccc; padding: 0.3rem 0.6rem; font-size: 0.8rem; cursor: pointer; font-weight: 700; border-radius: 2px;">코드</button>
+                </div>
+                <textarea id="timeline-document-editor" style="width: 100%; min-height: 400px; padding: 1rem; border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; margin-top: 0;"></textarea>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                    <button id="save-timeline-doc-btn" style="padding: 0.75rem 2rem; background: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 700;">저장</button>
+                    <button id="cancel-timeline-edit-btn" style="padding: 0.75rem 2rem; background: #f0f0f0; color: #333; border: none; border-radius: 4px; cursor: pointer; font-weight: 700;">취소</button>
+                </div>
             </div>
         </section>
 

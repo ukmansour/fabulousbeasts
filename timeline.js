@@ -66,11 +66,24 @@ function updateAdminUI() {
     
     if (isAdmin) {
         if (colorAddForm) colorAddForm.style.display = 'flex';
-        if (editTimelineBtn) editTimelineBtn.style.display = 'inline-block';
+        if (editTimelineBtn) {
+            editTimelineBtn.style.display = 'inline-block';
+            // 편집 버튼 클릭 이벤트
+            editTimelineBtn.onclick = enterTimelineEditMode;
+        }
     } else {
         if (colorAddForm) colorAddForm.style.display = 'none';
         if (editTimelineBtn) editTimelineBtn.style.display = 'none';
     }
+    
+    // 저장/취소 버튼 이벤트
+    const saveBtn = document.getElementById('save-timeline-doc-btn');
+    const cancelBtn = document.getElementById('cancel-timeline-edit-btn');
+    if (saveBtn) saveBtn.onclick = saveTimelineDocument;
+    if (cancelBtn) cancelBtn.onclick = exitTimelineEditMode;
+    
+    // 툴바 버튼 이벤트
+    initTimelineToolbar();
 }
 
 // ===== 초기화 =====
@@ -196,7 +209,7 @@ async function loadTimelineDocument() {
 }
 
 function renderTimelineDocument(markdown) {
-    const contentArea = document.getElementById('timeline-document-content');
+    const contentArea = document.getElementById('timeline-document-view');
     
     if (!markdown) {
         contentArea.innerHTML = '<p style="color: #999; text-align: center; padding: 3rem;">아직 작성된 내용이 없습니다. 편집 버튼을 눌러 문서를 작성해보세요!</p>';
@@ -218,6 +231,9 @@ function renderTimelineDocument(markdown) {
     // 링크
     html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank">$1</a>');
     
+    // 이미지
+    html = html.replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" style="max-width:100%;height:auto;">');
+    
     // 목록
     html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
     html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
@@ -230,6 +246,110 @@ function renderTimelineDocument(markdown) {
     html = '<p>' + html + '</p>';
     
     contentArea.innerHTML = html;
+}
+
+// 타임라인 문서 편집 모드 진입
+function enterTimelineEditMode() {
+    if (!isAdmin) {
+        alert('편집 권한이 없습니다.');
+        return;
+    }
+    
+    const viewMode = document.getElementById('timeline-document-view');
+    const editMode = document.getElementById('timeline-document-edit');
+    const editBtn = document.getElementById('edit-timeline-btn');
+    const editor = document.getElementById('timeline-document-editor');
+    
+    // 현재 markdown 가져오기
+    fetch('/api/wiki/타임라인')
+        .then(res => res.ok ? res.json() : { content: '' })
+        .then(data => {
+            editor.value = data.content || '';
+        })
+        .catch(() => {
+            editor.value = '';
+        });
+    
+    viewMode.style.display = 'none';
+    editMode.style.display = 'block';
+    editBtn.style.display = 'none';
+}
+
+// 타임라인 문서 편집 모드 종료
+function exitTimelineEditMode() {
+    const viewMode = document.getElementById('timeline-document-view');
+    const editMode = document.getElementById('timeline-document-edit');
+    const editBtn = document.getElementById('edit-timeline-btn');
+    
+    viewMode.style.display = 'block';
+    editMode.style.display = 'none';
+    if (isAdmin) {
+        editBtn.style.display = 'inline-block';
+    }
+}
+
+// 타임라인 문서 저장
+async function saveTimelineDocument() {
+    if (!isAdmin) {
+        alert('편집 권한이 없습니다.');
+        return;
+    }
+    
+    const editor = document.getElementById('timeline-document-editor');
+    const content = editor.value;
+    
+    try {
+        const res = await fetch('/api/wiki/타임라인', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content })
+        });
+        
+        if (res.ok) {
+            alert('저장되었습니다!');
+            renderTimelineDocument(content);
+            exitTimelineEditMode();
+        } else {
+            alert('저장 실패');
+        }
+    } catch (e) {
+        console.error('저장 실패:', e);
+        alert('저장 중 오류가 발생했습니다.');
+    }
+}
+
+// 타임라인 툴바 초기화
+function initTimelineToolbar() {
+    const toolbarBtns = document.querySelectorAll('#timeline-document-edit .toolbar-btn');
+    const editor = document.getElementById('timeline-document-editor');
+    
+    toolbarBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const insert = btn.dataset.insert;
+            const wrap = btn.dataset.wrap;
+            
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const text = editor.value;
+            const selectedText = text.substring(start, end);
+            
+            if (wrap) {
+                // 텍스트 감싸기
+                const newText = text.substring(0, start) + wrap + selectedText + wrap + text.substring(end);
+                editor.value = newText;
+                editor.selectionStart = start + wrap.length;
+                editor.selectionEnd = end + wrap.length;
+            } else if (insert) {
+                // 텍스트 삽입
+                const newText = text.substring(0, start) + insert + text.substring(end);
+                editor.value = newText;
+                editor.selectionStart = editor.selectionEnd = start + insert.length;
+            }
+            
+            editor.focus();
+        });
+    });
 }
 
 async function saveTimelineContent(content) {
