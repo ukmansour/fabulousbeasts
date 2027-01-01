@@ -154,10 +154,23 @@ async function loadCharacters() {
             const allData = await res.json();
             console.log('Total images loaded:', allData.length);
             console.log('Sample data:', allData.slice(0, 3));
-            // 캐릭터 카테고리만 필터링
-            characters = allData.filter(item => item.category === '캐릭터');
+            
+            // 캐릭터 카테고리 필터링 (대소문자 무시, 공백 제거)
+            characters = allData.filter(item => {
+                const cat = (item.category || '').trim();
+                return cat === '캐릭터' || cat === '캐릭' || cat === 'character' || cat === 'Character';
+            });
+            
             console.log('Filtered characters:', characters.length);
             console.log('Character names:', characters.map(c => c.name || c.title));
+            
+            // 카테고리 분포 확인
+            const categories = {};
+            allData.forEach(item => {
+                const cat = item.category || '없음';
+                categories[cat] = (categories[cat] || 0) + 1;
+            });
+            console.log('Category distribution:', categories);
         } else {
             console.error('Failed to fetch images:', res.status, res.statusText);
         }
@@ -353,8 +366,8 @@ function renderCharacterOptions() {
     suppContainer.innerHTML = '';
     
     if (characters.length === 0) {
-        mainContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem;">캐릭터가 없습니다.</p>';
-        suppContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem;">캐릭터가 없습니다.</p>';
+        mainContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem; padding: 1rem;">캐릭터가 없습니다. 먼저 카테고리가 "캐릭터"인 문서를 작성해주세요.</p>';
+        suppContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem; padding: 1rem;">캐릭터가 없습니다. 먼저 카테고리가 "캐릭터"인 문서를 작성해주세요.</p>';
         console.warn('No characters to render');
         return;
     }
