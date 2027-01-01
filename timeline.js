@@ -645,6 +645,8 @@ function renderArcLegend() {
 
 function updateModalColorOptions() {
     const colorSelect = document.getElementById('episode-color');
+    if (!colorSelect) return; // 요소가 없으면 종료 (타임라인 페이지에서는 없음)
+    
     const currentValue = colorSelect.value;
     colorSelect.innerHTML = '<option value="">없음</option>';
     colors.forEach(c => {
