@@ -10,8 +10,6 @@ let currentUser = null;
 let isAdmin = false;
 let colors = [];
 let characters = [];
-let mainCharacters = [];
-let supportingCharacters = [];
 
 // 권한 확인
 onAuthStateChanged(auth, async (user) => {
@@ -19,7 +17,6 @@ onAuthStateChanged(auth, async (user) => {
     isAdmin = false;
     
     const userInfo = document.getElementById('user-info');
-    const adminNotice = document.getElementById('admin-notice');
     
     if (user) {
         // 마스터 관리자 체크
@@ -42,7 +39,7 @@ onAuthStateChanged(auth, async (user) => {
         
         if (userInfo) {
             userInfo.innerHTML = `
-                ${isAdmin ? '<span style="color:white; font-size:12px; background:red; padding:2px 8px; border-radius:3px; margin-right:8px;">관리자</span>' : ''}
+                ${isAdmin ? '<a href="admin.html" class="nav-link" style="border:1px solid white; padding:2px 5px; border-radius:3px; margin-right:10px;">관리자</a>' : ''}
                 <span style="color:white; font-size:12px;">${user.displayName || user.email.split('@')[0]}님</span>
                 <a href="#" id="logout-btn" style="color:white; font-size:12px; margin-left:10px; text-decoration:none;">로그아웃</a>
             `;
@@ -55,18 +52,15 @@ onAuthStateChanged(auth, async (user) => {
         }
     } else {
         if (userInfo) {
-            userInfo.innerHTML = '<a href="auth.html" style="color:white; text-decoration:none; font-size:12px;">로그인</a>';
+            userInfo.innerHTML = '<a href="auth.html" class="nav-link" style="color:white; text-decoration:none; font-size:12px;">로그인</a>';
         }
     }
     
-    // 편집 권한 설정
-    if (isAdmin) {
-        document.getElementById('episode-color').disabled = false;
-        document.getElementById('episode-notes').disabled = false;
-        document.getElementById('save-btn').disabled = false;
-        if (adminNotice) adminNotice.style.display = 'none';
-    } else {
-        if (adminNotice) adminNotice.style.display = 'block';
+    // 편집 권한 없으면 경고
+    if (!isAdmin && !currentUser) {
+        alert('에피소드 편집은 관리자만 가능합니다. 로그인 후 이용해주세요.');
+    } else if (!isAdmin) {
+        alert('에피소드 편집은 관리자만 가능합니다.');
     }
 });
 
@@ -74,7 +68,7 @@ onAuthStateChanged(auth, async (user) => {
 (async () => {
     // 제목 설정
     const typeText = episodeType === 'manga' ? '만화' : '애니';
-    document.getElementById('episode-title').textContent = `${typeText} ${episodeNum}화`;
+    document.getElementById('episode-title').textContent = `${typeText} ${episodeNum}화 편집`;
     document.title = `${typeText} ${episodeNum}화 편집 - 유수언`;
     
     // 데이터 로드
@@ -85,12 +79,47 @@ onAuthStateChanged(auth, async (user) => {
     // 색상 옵션 렌더링
     renderColorOptions();
     
-    // 캐릭터 그리드 렌더링
-    renderCharacterGrids();
+    // 캐릭터 옵션 렌더링
+    renderCharacterOptions();
+    
+    // Toolbar 이벤트
+    initToolbar();
     
     // 저장 버튼 이벤트
-    document.getElementById('save-btn').addEventListener('click', saveEpisode);
+    document.getElementById('edit-form').addEventListener('submit', saveEpisode);
 })();
+
+// Toolbar 초기화
+function initToolbar() {
+    document.querySelectorAll('.toolbar-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const textarea = document.getElementById('episode-content');
+            const insert = btn.dataset.insert;
+            const wrap = btn.dataset.wrap;
+            
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            const selectedText = text.substring(start, end);
+            
+            if (wrap) {
+                // 텍스트 감싸기
+                const newText = text.substring(0, start) + wrap + selectedText + wrap + text.substring(end);
+                textarea.value = newText;
+                textarea.selectionStart = start + wrap.length;
+                textarea.selectionEnd = end + wrap.length;
+            } else if (insert) {
+                // 텍스트 삽입
+                const newText = text.substring(0, start) + insert + text.substring(end);
+                textarea.value = newText;
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            }
+            
+            textarea.focus();
+        });
+    });
+}
 
 // 색상 목록 로드
 async function loadColors() {
@@ -107,10 +136,9 @@ async function loadColors() {
 // 캐릭터 목록 로드
 async function loadCharacters() {
     try {
-        const res = await fetch('/api/images');
+        const res = await fetch('/api/characters/list');
         if (res.ok) {
-            const allData = await res.json();
-            characters = allData.filter(item => item.category === '캐릭터');
+            characters = await res.json();
         }
     } catch (e) {
         console.error('캐릭터 로드 실패:', e);
@@ -131,14 +159,29 @@ async function loadEpisodeData() {
                     document.getElementById('episode-color').value = episode.color;
                 }
                 
-                // 노트
+                // 노트 (본문 내용)
                 if (episode.notes) {
-                    document.getElementById('episode-notes').value = episode.notes;
+                    document.getElementById('episode-content').value = episode.notes;
                 }
                 
                 // 캐릭터
-                mainCharacters = episode.main_characters || [];
-                supportingCharacters = episode.supporting_characters || [];
+                if (episode.main_characters) {
+                    const mainSelect = document.getElementById('main-characters');
+                    Array.from(mainSelect.options).forEach(opt => {
+                        if (episode.main_characters.includes(opt.value)) {
+                            opt.selected = true;
+                        }
+                    });
+                }
+                
+                if (episode.supporting_characters) {
+                    const suppSelect = document.getElementById('supporting-characters');
+                    Array.from(suppSelect.options).forEach(opt => {
+                        if (episode.supporting_characters.includes(opt.value)) {
+                            opt.selected = true;
+                        }
+                    });
+                }
             }
         }
     } catch (e) {
@@ -159,108 +202,49 @@ function renderColorOptions() {
     });
 }
 
-// 캐릭터 그리드 렌더링
-function renderCharacterGrids() {
-    const mainGrid = document.getElementById('main-characters-grid');
-    const supportingGrid = document.getElementById('supporting-characters-grid');
-    
-    mainGrid.innerHTML = '';
-    supportingGrid.innerHTML = '';
+// 캐릭터 옵션 렌더링
+function renderCharacterOptions() {
+    const mainSelect = document.getElementById('main-characters');
+    const suppSelect = document.getElementById('supporting-characters');
     
     characters.forEach(char => {
-        // 주연 그리드
-        const mainCard = createCharacterCard(char, 'main');
-        mainGrid.appendChild(mainCard);
+        const mainOpt = document.createElement('option');
+        mainOpt.value = char.id;
+        mainOpt.textContent = char.name_ko || char.id;
+        mainSelect.appendChild(mainOpt);
         
-        // 조연 그리드
-        const supportingCard = createCharacterCard(char, 'supporting');
-        supportingGrid.appendChild(supportingCard);
+        const suppOpt = document.createElement('option');
+        suppOpt.value = char.id;
+        suppOpt.textContent = char.name_ko || char.id;
+        suppSelect.appendChild(suppOpt);
     });
-}
-
-// 캐릭터 카드 생성
-function createCharacterCard(character, role) {
-    const card = document.createElement('div');
-    card.className = 'character-card';
-    card.dataset.charId = character.title;
-    card.dataset.role = role;
-    
-    // 선택 상태 확인
-    const isSelected = role === 'main' 
-        ? mainCharacters.includes(character.title)
-        : supportingCharacters.includes(character.title);
-    
-    if (isSelected) {
-        card.classList.add('selected');
-    }
-    
-    // 이미지
-    const img = document.createElement('img');
-    img.src = character.image || '/placeholder.png';
-    img.alt = character.name || character.title;
-    img.onerror = () => img.src = '/placeholder.png';
-    
-    // 이름
-    const name = document.createElement('div');
-    name.className = 'character-name';
-    name.textContent = character.name || character.title;
-    
-    card.appendChild(img);
-    card.appendChild(name);
-    
-    // 클릭 이벤트
-    card.addEventListener('click', () => {
-        if (!isAdmin) {
-            alert('캐릭터 선택은 관리자만 가능합니다.');
-            return;
-        }
-        
-        toggleCharacter(character.title, role, card);
-    });
-    
-    return card;
-}
-
-// 캐릭터 선택/해제
-function toggleCharacter(charId, role, cardElement) {
-    if (role === 'main') {
-        const index = mainCharacters.indexOf(charId);
-        if (index >= 0) {
-            mainCharacters.splice(index, 1);
-            cardElement.classList.remove('selected');
-        } else {
-            mainCharacters.push(charId);
-            cardElement.classList.add('selected');
-        }
-    } else {
-        const index = supportingCharacters.indexOf(charId);
-        if (index >= 0) {
-            supportingCharacters.splice(index, 1);
-            cardElement.classList.remove('selected');
-        } else {
-            supportingCharacters.push(charId);
-            cardElement.classList.add('selected');
-        }
-    }
 }
 
 // 에피소드 저장
-async function saveEpisode() {
+async function saveEpisode(e) {
+    e.preventDefault();
+    
     if (!isAdmin) {
         alert('편집 권한이 없습니다.');
         return;
     }
     
     const color = document.getElementById('episode-color').value;
-    const notes = document.getElementById('episode-notes').value;
+    const content = document.getElementById('episode-content').value;
+    
+    const mainSelect = document.getElementById('main-characters');
+    const mainChars = Array.from(mainSelect.selectedOptions).map(opt => opt.value);
+    
+    const suppSelect = document.getElementById('supporting-characters');
+    const suppChars = Array.from(suppSelect.selectedOptions).map(opt => opt.value);
     
     const data = {
         type: episodeType,
         episode_num: episodeNum,
         color: color || null,
-        notes: notes || null,
-        main_characters: mainCharacters,
-        supporting_characters: supportingCharacters
+        notes: content || null,
+        main_characters: mainChars,
+        supporting_characters: suppChars
     };
     
     try {
@@ -272,7 +256,6 @@ async function saveEpisode() {
         
         if (res.ok) {
             alert('저장되었습니다!');
-            // 타임라인으로 돌아가기
             setTimeout(() => {
                 window.location.href = 'timeline.html';
             }, 500);

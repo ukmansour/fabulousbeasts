@@ -5,7 +5,71 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>에피소드 편집 - 유수언</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="episode-edit.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        .editor-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .editor-header { border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 2rem; }
+        .editor-header h1 { font-size: 2rem; font-weight: 800; }
+        
+        .edit-grid { display: grid; grid-template-columns: 1fr 350px; gap: 2rem; }
+        
+        .main-edit-area { background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; }
+        .sidebar-edit-area { background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px; }
+        
+        /* Toolbar */
+        .editor-toolbar { 
+            display: flex; 
+            gap: 0.2rem; 
+            background: #f1f1f1; 
+            padding: 0.4rem; 
+            border: 1px solid #ddd; 
+            border-bottom: none;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 46px;
+            z-index: 10;
+        }
+        .toolbar-btn {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 700;
+            border-radius: 2px;
+            transition: 0.1s;
+        }
+        .toolbar-btn:hover { background: var(--primary-light); border-color: var(--primary-color); }
+        .field-textarea { 
+            margin-top: 0; 
+            border-top-left-radius: 0; 
+            border-top-right-radius: 0; 
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #fff;
+            min-height: 500px;
+        }
+
+        .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 0.5rem; }
+        .section-title::before { content: ''; display: block; width: 4px; height: 1.2rem; background: var(--primary-color); }
+
+        .field-group { margin-bottom: 1.5rem; }
+        .field-label { display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .field-input, .field-textarea, .field-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .field-textarea {
+            resize: vertical;
+        }
+
+        @media (max-width: 950px) {
+            .edit-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -14,58 +78,77 @@
                 <img src="https://static.wikitide.net/youshouyanwiki/thumb/a/a0/YouShouTransparent2.png/450px-YouShouTransparent2.png" alt="Logo">
                 <span>유수언</span>
             </a>
-            <div style="flex: 1;"></div>
             <nav class="top-nav">
                 <a href="timeline.html" class="nav-link">타임라인으로</a>
-                <span id="user-info" style="display:flex;align-items:center;gap:0.5rem;margin-left:0.5rem;white-space:nowrap;"></span>
+                <a href="index.html" class="nav-link">홈</a>
+                <span id="user-info"></span>
             </nav>
         </div>
     </header>
 
-    <div class="episode-edit-container">
-        <div class="episode-header">
-            <h1 id="episode-title">로딩 중...</h1>
-            <div id="admin-notice" style="display:none; padding: 1rem; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; margin-bottom: 1rem;">
-                ⚠️ 관리자만 편집할 수 있습니다. 로그인 후 이용해주세요.
-            </div>
+    <div class="editor-container">
+        <div class="editor-header">
+            <h1 id="episode-title">에피소드 편집</h1>
+            <p style="color: #666; font-size: 0.9rem;">에피소드에 대한 설명을 자유롭게 작성하세요.</p>
         </div>
 
-        <div class="episode-content">
-            <!-- 색상 선택 -->
-            <section class="edit-section">
-                <h2>색상</h2>
-                <select id="episode-color" disabled>
-                    <option value="">없음</option>
-                </select>
-            </section>
+        <form id="edit-form">
+            <div class="edit-grid">
+                <div class="main-edit-area">
+                    <div class="field-group">
+                        <label class="section-title">본문 내용</label>
+                        <div class="editor-toolbar">
+                            <!-- 제목 -->
+                            <button type="button" class="toolbar-btn" data-insert="## ">제목</button>
+                            <button type="button" class="toolbar-btn" data-insert="### ">소제목</button>
+                            <!-- 텍스트 스타일 -->
+                            <button type="button" class="toolbar-btn" data-wrap="**">굵게</button>
+                            <button type="button" class="toolbar-btn" data-wrap="*">기울임</button>
+                            <!-- 링크/이미지 -->
+                            <button type="button" class="toolbar-btn" data-insert="[링크 텍스트](URL)">링크</button>
+                            <button type="button" class="toolbar-btn" data-insert="![이미지 설명](이미지 URL)">이미지</button>
+                            <!-- 목록 -->
+                            <button type="button" class="toolbar-btn" data-insert="- ">목록</button>
+                            <button type="button" class="toolbar-btn" data-insert="1. ">번호 목록</button>
+                            <!-- 기타 -->
+                            <button type="button" class="toolbar-btn" data-insert="---">구분선</button>
+                            <button type="button" class="toolbar-btn" data-wrap="`">코드</button>
+                        </div>
+                        <textarea id="episode-content" class="field-textarea" placeholder="Markdown 형식으로 작성하세요...&#10;&#10;예시:&#10;## 제목&#10;**굵은 글씨** *기울임*&#10;- 목록 항목"></textarea>
+                    </div>
 
-            <!-- 설명 -->
-            <section class="edit-section">
-                <h2>에피소드 설명</h2>
-                <textarea id="episode-notes" rows="6" placeholder="이 화에 대한 설명을 작성하세요..." disabled></textarea>
-            </section>
-
-            <!-- 주연 캐릭터 -->
-            <section class="edit-section">
-                <h2>주연 캐릭터</h2>
-                <div id="main-characters-grid" class="character-grid">
-                    <!-- 동적으로 캐릭터 카드 생성 -->
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button type="submit" class="save-btn" style="padding: 1rem 3rem; background: var(--primary-color); color: white; border: none; border-radius: 4px; font-size: 1.1rem; font-weight: 800; cursor: pointer;">저장</button>
+                        <a href="timeline.html" class="cancel-btn" style="display: inline-block; padding: 1rem 3rem; margin-left: 1rem; background: #f0f0f0; color: #333; text-decoration: none; border-radius: 4px; font-size: 1.1rem; font-weight: 800;">취소</a>
+                    </div>
                 </div>
-            </section>
 
-            <!-- 조연 캐릭터 -->
-            <section class="edit-section">
-                <h2>조연 캐릭터</h2>
-                <div id="supporting-characters-grid" class="character-grid">
-                    <!-- 동적으로 캐릭터 카드 생성 -->
+                <div class="sidebar-edit-area">
+                    <div class="field-group">
+                        <label class="field-label">색상</label>
+                        <select id="episode-color" class="field-select">
+                            <option value="">없음</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">주연 캐릭터</label>
+                        <select id="main-characters" class="field-select" multiple style="height: 150px;">
+                            <!-- 동적 로드 -->
+                        </select>
+                        <p style="font-size: 0.75rem; color: #666; margin-top: 0.3rem;">Ctrl 키를 누르고 클릭하면 여러 개 선택</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">조연 캐릭터</label>
+                        <select id="supporting-characters" class="field-select" multiple style="height: 150px;">
+                            <!-- 동적 로드 -->
+                        </select>
+                        <p style="font-size: 0.75rem; color: #666; margin-top: 0.3rem;">Ctrl 키를 누르고 클릭하면 여러 개 선택</p>
+                    </div>
                 </div>
-            </section>
-
-            <!-- 저장 버튼 -->
-            <div class="save-button-container">
-                <button id="save-btn" class="save-btn" disabled>저장</button>
             </div>
-        </div>
+        </form>
     </div>
 
     <script type="module" src="episode-edit.js"></script>
