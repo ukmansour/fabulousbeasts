@@ -23,6 +23,7 @@
                 <a href="#characters" class="nav-link">전체 캐릭터</a>
                 <a href="watch.html" class="nav-link">애니 보기</a>
                 <a href="manga.html" class="nav-link">만화 보기</a>
+                <a href="timeline.html" class="nav-link">타임라인</a>
                 <a href="community.html" class="nav-link">커뮤니티</a>
                 
                 <span id="user-info" style="display:flex;align-items:center;gap:0.5rem;margin-left:0.5rem;white-space:nowrap;"></span>
@@ -50,13 +51,12 @@
         }
     </style>
 
-    <div class="wiki-outer-container split-view-container">
-        <div class="split-left-panel">
-            <main class="wiki-article">
-                <h1 class="wiki-title">유수언</h1>
-                <div class="wiki-subtitle">유수언(有兽焉) 팬사이트</div>
-                
-                <div class="wiki-content">
+    <div class="wiki-outer-container">
+        <main class="wiki-article">
+            <h1 class="wiki-title">유수언</h1>
+            <div class="wiki-subtitle">유수언(有兽焉) 팬사이트</div>
+            
+            <div class="wiki-content">
                 <!-- 오늘 생일인 캐릭터 배너 -->
                 <div id="today-birthday-banner" style="display:none; margin-bottom: 2rem;"></div>
 
@@ -141,9 +141,9 @@
                     <div id="home-recent-list-inline"></div>
                 </div>
             </div>
-            </main>
+        </main>
 
-            <aside class="wiki-sidebar">
+        <aside class="wiki-sidebar">
             <div class="sidebar-box">
                 <div class="sidebar-title">최근 변경 내역</div>
                 <div id="home-recent-list"></div>
@@ -159,11 +159,6 @@
                 </div>
             </div>
         </aside>
-        </div>
-
-        <div class="split-right-panel">
-            <iframe src="timeline.html" frameborder="0" style="width: 100%; height: 100%; border: none;"></iframe>
-        </div>
     </div>
 
     <footer style="text-align: left; color: #777; font-size: 11px; line-height: 1.6; padding: 30px 20px; border-top: 1px solid #eee; max-width: 1200px; margin: 0 auto;">
