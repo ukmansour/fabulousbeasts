@@ -134,6 +134,7 @@ async function loadColors() {
         const res = await fetch('/api/timeline/colors');
         if (res.ok) {
             colors = await res.json();
+            console.log('Loaded colors:', colors);
         }
     } catch (e) {
         console.error('색상 로드 실패:', e);
@@ -322,6 +323,8 @@ function exitEditMode() {
 function renderColorOptions() {
     const select = document.getElementById('episode-color');
     select.innerHTML = '<option value="">없음</option>';
+    
+    console.log('Rendering color options, colors count:', colors.length);
     
     colors.forEach(color => {
         const option = document.createElement('option');
