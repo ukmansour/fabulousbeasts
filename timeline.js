@@ -634,10 +634,22 @@ function renderArcLegend() {
     
     colors.forEach(c => {
         const item = document.createElement('div');
-        item.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 20px; background: white; border: 2px solid #ddd;';
+        item.style.cssText = `
+            display: inline-flex;
+            align-items: stretch;
+            overflow: hidden;
+            border-radius: 25px;
+            background: white;
+            border: 2px solid #ddd;
+            height: 50px;
+            min-width: 120px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        `;
         item.innerHTML = `
-            <div style="width: 20px; height: 20px; border-radius: 50%; background: ${c.hex}; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></div>
-            <span style="font-weight: 600; font-size: 0.9rem; color: #495057;">${c.name}</span>
+            <div style="width: 35%; background: ${c.hex}; flex-shrink: 0;"></div>
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 1rem;">
+                <span style="font-weight: 700; font-size: 0.95rem; color: #333;">${c.name}</span>
+            </div>
         `;
         legend.appendChild(item);
     });
