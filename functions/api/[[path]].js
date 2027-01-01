@@ -1283,9 +1283,21 @@ export async function onRequest(context) {
                 // 이미 존재하면 무시
             }
             
+            // order_index가 모두 0이면 created_at 순서로 재설정
+            const { results: allColors } = await env.DB.prepare("SELECT name, hex, order_index FROM timeline_colors ORDER BY created_at").all();
+            
+            // order_index 업데이트가 필요한지 확인
+            const needsReindex = allColors.every(c => c.order_index === 0 || c.order_index === null);
+            if (needsReindex && allColors.length > 0) {
+                for (let i = 0; i < allColors.length; i++) {
+                    await env.DB.prepare("UPDATE timeline_colors SET order_index = ? WHERE name = ?").bind(i + 1, allColors[i].name).run();
+                }
+            }
+            
             const { results } = await env.DB.prepare("SELECT name, hex, order_index FROM timeline_colors ORDER BY order_index, created_at").all();
             return new Response(JSON.stringify(results), { headers: corsHeaders });
         } catch (err) {
+            console.error('Colors API error:', err);
             return new Response(JSON.stringify([]), { headers: corsHeaders });
         }
     }

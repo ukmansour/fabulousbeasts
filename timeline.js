@@ -90,8 +90,12 @@ function updateAdminUI() {
 async function loadColors() {
     try {
         const res = await fetch('/api/timeline/colors');
+        console.log('Colors API response:', res.status);
         if (res.ok) {
             colors = await res.json();
+            console.log('Loaded colors:', colors);
+        } else {
+            console.error('Failed to load colors:', res.status, await res.text());
         }
     } catch (e) {
         console.error('색상 로드 실패:', e);
@@ -614,7 +618,12 @@ async function moveColor(index, direction) {
 // 편목 범례 렌더링
 function renderArcLegend() {
     const legend = document.getElementById('arc-legend');
-    if (!legend) return;
+    if (!legend) {
+        console.error('arc-legend element not found!');
+        return;
+    }
+    
+    console.log('Rendering arc legend with colors:', colors);
     
     legend.innerHTML = '';
     
