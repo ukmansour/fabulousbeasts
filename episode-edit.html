@@ -14,8 +14,8 @@
         /* 편집 모드를 단일 컬럼으로 변경 */
         .edit-grid { display: block; }
         
-        .main-edit-area { background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 1rem; }
-        .sidebar-edit-area { background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .main-edit-area { background: white; padding: 2rem; border: 1px solid #ddd; margin-bottom: 1rem; }
+        .sidebar-edit-area { background: #f8f9fa; padding: 1.5rem; border: 1px solid #ddd; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
         
         /* Toolbar */
         .editor-toolbar { 
@@ -37,21 +37,18 @@
             font-size: 0.8rem;
             cursor: pointer;
             font-weight: 700;
-            border-radius: 2px;
             transition: 0.1s;
         }
-        .toolbar-btn:hover { background: var(--primary-light); border-color: var(--primary-color); }
+        .toolbar-btn:hover { background: #e9ecef; border-color: #999; }
         .field-textarea { 
             margin-top: 0; 
-            border-top-left-radius: 0; 
-            border-top-right-radius: 0; 
             font-family: 'Consolas', 'Monaco', monospace;
             background: #fff;
             min-height: 500px;
         }
 
-        .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 0.5rem; }
-        .section-title::before { content: ''; display: block; width: 4px; height: 1.2rem; background: var(--primary-color); }
+        .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: #333; display: flex; align-items: center; gap: 0.5rem; }
+        .section-title::before { content: ''; display: block; width: 4px; height: 1.2rem; background: #495057; }
 
         .field-group { margin-bottom: 1.5rem; }
         .field-label { display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.9rem; }
@@ -59,7 +56,6 @@
             width: 100%;
             padding: 0.75rem;
             border: 1px solid #ddd;
-            border-radius: 4px;
             font-size: 0.95rem;
             font-family: inherit;
         }
@@ -89,38 +85,38 @@
 
     <div class="editor-container">
         <div class="editor-header">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 1rem;">
                 <div style="display: flex; gap: 0.5rem;">
-                    <a href="timeline.html" style="padding: 0.75rem 1.5rem; background: white; color: var(--primary-color); border: 2px solid var(--primary-color); text-decoration: none; border-radius: 4px; font-weight: 700; font-size: 0.95rem;">돌아가기</a>
-                    <button id="doc-tab" style="padding: 0.75rem 1.5rem; background: var(--primary-color); color: white; border: 2px solid var(--primary-color); border-radius: 4px; font-weight: 700; font-size: 0.95rem; cursor: pointer;">문서</button>
+                    <a href="timeline.html" style="padding: 0.5rem 1rem; background: white; color: #333; border: 1px solid #ddd; text-decoration: none; font-weight: 700; font-size: 0.9rem;">돌아가기</a>
+                    <button id="doc-tab" style="padding: 0.5rem 1rem; background: #f8f9fa; color: #333; border: 1px solid #ddd; font-weight: 700; font-size: 0.9rem; cursor: pointer;">문서</button>
                 </div>
-                <button id="edit-mode-btn" style="display: none; padding: 0.75rem 1.5rem; background: #f0f0f0; color: #333; border: none; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.95rem;">편집</button>
+                <button id="edit-mode-btn" style="display: none; padding: 0.5rem 1rem; background: #f8f9fa; color: #333; border: 1px solid #ddd; cursor: pointer; font-weight: 700; font-size: 0.9rem;">편집</button>
             </div>
-            <h1 id="episode-title" style="margin-top: 1.5rem;">에피소드</h1>
+            <h1 id="episode-title" style="margin-top: 1.5rem; font-size: 2rem; font-weight: 700;">에피소드</h1>
         </div>
 
         <!-- 읽기 모드 -->
         <div id="view-mode" style="display: block;">
-            <div class="main-view-area" style="background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 2rem;">
-                <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem; color: var(--primary-dark);">내용</h2>
-                <div id="episode-content-view" class="wiki-content" style="min-height: 200px;">
-                    <p style="color: #999;">내용이 없습니다.</p>
+            <!-- 메타 정보 (상단) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem;">
+                <div style="background: #f8f9fa; padding: 1rem; border: 1px solid #ddd;">
+                    <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: #666;">소속편목</h3>
+                    <div id="episode-color-view" style="padding: 0.5rem; background: white; border: 1px solid #e0e0e0;">없음</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 1rem; border: 1px solid #ddd;">
+                    <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: #666;">주연</h3>
+                    <div id="main-characters-view" style="padding: 0.5rem; background: white; border: 1px solid #e0e0e0; min-height: 40px;">없음</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 1rem; border: 1px solid #ddd;">
+                    <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: #666;">조연</h3>
+                    <div id="supporting-characters-view" style="padding: 0.5rem; background: white; border: 1px solid #e0e0e0; min-height: 40px;">없음</div>
                 </div>
             </div>
             
-            <!-- 메타 정보 (하단) -->
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
-                <div style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
-                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">소속편목</h3>
-                    <div id="episode-color-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px;">없음</div>
-                </div>
-                <div style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
-                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">주연 캐릭터</h3>
-                    <div id="main-characters-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px; min-height: 50px;">없음</div>
-                </div>
-                <div style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
-                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">조연 캐릭터</h3>
-                    <div id="supporting-characters-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px; min-height: 50px;">없음</div>
+            <div class="main-view-area" style="background: white; padding: 2rem; border: 1px solid #ddd;">
+                <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #333; border-bottom: 2px solid #ddd; padding-bottom: 0.5rem;">내용</h2>
+                <div id="episode-content-view" class="wiki-content" style="min-height: 200px; line-height: 1.8;">
+                    <p style="color: #999;">내용이 없습니다.</p>
                 </div>
             </div>
         </div>
@@ -152,8 +148,8 @@
                     </div>
 
                     <div style="text-align: center; margin-top: 2rem;">
-                        <button type="submit" class="save-btn" style="padding: 1rem 3rem; background: var(--primary-color); color: white; border: none; border-radius: 4px; font-size: 1.1rem; font-weight: 800; cursor: pointer;">저장</button>
-                        <button type="button" id="cancel-edit-btn" class="cancel-btn" style="padding: 1rem 3rem; margin-left: 1rem; background: #f0f0f0; color: #333; border: none; border-radius: 4px; font-size: 1.1rem; font-weight: 800; cursor: pointer;">취소</button>
+                        <button type="submit" class="save-btn" style="padding: 0.75rem 2rem; background: #495057; color: white; border: 1px solid #495057; font-size: 1rem; font-weight: 700; cursor: pointer;">저장</button>
+                        <button type="button" id="cancel-edit-btn" class="cancel-btn" style="padding: 0.75rem 2rem; margin-left: 0.5rem; background: #f8f9fa; color: #333; border: 1px solid #ddd; font-size: 1rem; font-weight: 700; cursor: pointer;">취소</button>
                     </div>
                 </div>
 
