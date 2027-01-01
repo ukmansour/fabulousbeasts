@@ -54,8 +54,12 @@ onAuthStateChanged(auth, async (user) => {
         }
         
         // 편집 버튼 표시
+        console.log('User is admin:', isAdmin);
         if (isAdmin) {
             document.getElementById('edit-mode-btn').style.display = 'block';
+            console.log('Edit button shown');
+        } else {
+            console.log('Edit button hidden - not admin');
         }
     } else {
         if (userInfo) {
