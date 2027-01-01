@@ -1130,3 +1130,10 @@ body {
         display: none;
     }
 }
+
+/* 유수언 문서/만화 2분할 버튼 반응형 */
+@media (max-width: 768px) {
+    .split-left-panel .wiki-article > div > div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}

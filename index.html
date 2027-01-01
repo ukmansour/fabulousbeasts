@@ -60,14 +60,24 @@
                 <!-- 오늘 생일인 캐릭터 배너 -->
                 <div id="today-birthday-banner" style="display:none; margin-bottom: 2rem;"></div>
 
-                <!-- 유수언 문서 바로가기 -->
-                <a href="detail.html#유수언" class="portal-card" style="background: linear-gradient(135deg, #4dd2ff, #99e6ff); color: #005580; border-color: #b3f0ff; text-decoration: none;">
-                    <div>
-                        <h2 style="color: #005580;">유수언(有兽焉) 문서 보기</h2>
-                        <p style="color: #006699;">작품의 개요와 배경 세계관에 대해 알아보세요.</p>
-                    </div>
-                    <span style="filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));">📖</span>
-                </a>
+                <!-- 유수언 문서 바로가기 (2분할) -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <a href="detail.html#유수언" class="portal-card" style="background: linear-gradient(135deg, #4dd2ff, #99e6ff); color: #005580; border-color: #b3f0ff; text-decoration: none; margin: 0;">
+                        <div>
+                            <h2 style="color: #005580;">유수언(有兽焉) 문서 보기</h2>
+                            <p style="color: #006699;">작품의 개요와 배경 세계관에 대해 알아보세요.</p>
+                        </div>
+                        <span style="filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));">📖</span>
+                    </a>
+
+                    <a href="manga.html?chapter=1" class="portal-card" style="background: linear-gradient(135deg, #e74636, #f06144); color: white; border-color: #ff8a7a; text-decoration: none; margin: 0;">
+                        <div>
+                            <h2 style="color: white;">유수언 만화 보기</h2>
+                            <p style="opacity: 0.9;">원작 만화 1화부터 시작하세요.</p>
+                        </div>
+                        <span style="filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));">📕</span>
+                    </a>
+                </div>
 
                 <!-- 애니메이션 시청 홍보 배너 -->
                 <a href="watch.html" class="portal-card" style="background: linear-gradient(135deg, var(--primary-color), #51C3F7); color: white; text-decoration: none;">
@@ -76,15 +86,6 @@
                         <p style="opacity: 0.9;">공식 채널의 모든 에피소드를 한곳에서 감상하세요.</p>
                     </div>
                     <span>▶</span>
-                </a>
-
-                <!-- 만화 보기 홍보 배너 -->
-                <a href="manga.html" class="portal-card" style="background: #f06144; color: white; text-decoration: none;">
-                    <div>
-                        <h2 style="color: white;">유수언 만화 보기</h2>
-                        <p style="opacity: 0.9;">원작 만화를 화별로 감상하세요.</p>
-                    </div>
-                    <span></span>
                 </a>
 
                 <div class="home-info-grid">
