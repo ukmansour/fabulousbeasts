@@ -399,17 +399,22 @@ function enterEditMode() {
         document.getElementById('episode-color').value = currentEpisodeData.color;
     }
     
-    // 캐릭터 선택 (체크박스)
-    if (currentEpisodeData.main_characters) {
-        document.querySelectorAll('.char-checkbox-main').forEach(checkbox => {
-            checkbox.checked = currentEpisodeData.main_characters.includes(checkbox.value);
-        });
+    // 캐릭터 선택 (체크박스) - 체크 상태는 renderCharacterOptions에서 처리
+    
+    // 검색 기능
+    const searchMain = document.getElementById('search-main');
+    const searchSupp = document.getElementById('search-supp');
+    
+    if (searchMain) {
+        searchMain.oninput = (e) => {
+            renderCharacterOptions(e.target.value, searchSupp.value);
+        };
     }
     
-    if (currentEpisodeData.supporting_characters) {
-        document.querySelectorAll('.char-checkbox-supp').forEach(checkbox => {
-            checkbox.checked = currentEpisodeData.supporting_characters.includes(checkbox.value);
-        });
+    if (searchSupp) {
+        searchSupp.oninput = (e) => {
+            renderCharacterOptions(searchMain.value, e.target.value);
+        };
     }
 }
 
@@ -444,7 +449,7 @@ function renderColorOptions() {
 }
 
 // 캐릭터 옵션 렌더링
-function renderCharacterOptions() {
+function renderCharacterOptions(filterMain = '', filterSupp = '') {
     const mainContainer = document.getElementById('main-characters');
     const suppContainer = document.getElementById('supporting-characters');
     
@@ -460,33 +465,67 @@ function renderCharacterOptions() {
         return;
     }
     
-    characters.forEach(char => {
-        // 주연 체크박스
-        const mainLabel = document.createElement('label');
-        mainLabel.style.display = 'block';
-        mainLabel.style.padding = '0.3rem';
-        mainLabel.style.cursor = 'pointer';
-        mainLabel.onmouseenter = function() { this.style.background = '#f8f9fa'; };
-        mainLabel.onmouseleave = function() { this.style.background = 'transparent'; };
-        mainLabel.innerHTML = `
-            <input type="checkbox" class="char-checkbox-main" value="${char.title}" style="margin-right: 0.5rem;">
-            <span style="font-size: 0.9rem;">${char.name || char.title}</span>
-        `;
-        mainContainer.appendChild(mainLabel);
-        
-        // 조연 체크박스
-        const suppLabel = document.createElement('label');
-        suppLabel.style.display = 'block';
-        suppLabel.style.padding = '0.3rem';
-        suppLabel.style.cursor = 'pointer';
-        suppLabel.onmouseenter = function() { this.style.background = '#f8f9fa'; };
-        suppLabel.onmouseleave = function() { this.style.background = 'transparent'; };
-        suppLabel.innerHTML = `
-            <input type="checkbox" class="char-checkbox-supp" value="${char.title}" style="margin-right: 0.5rem;">
-            <span style="font-size: 0.9rem;">${char.name || char.title}</span>
-        `;
-        suppContainer.appendChild(suppLabel);
+    // 필터링된 캐릭터 목록
+    const filteredForMain = characters.filter(char => {
+        const name = (char.name || char.title || '').toLowerCase();
+        return name.includes(filterMain.toLowerCase());
     });
+    
+    const filteredForSupp = characters.filter(char => {
+        const name = (char.name || char.title || '').toLowerCase();
+        return name.includes(filterSupp.toLowerCase());
+    });
+    
+    // 주연 체크박스
+    if (filteredForMain.length === 0) {
+        mainContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem; padding: 1rem;">검색 결과가 없습니다.</p>';
+    } else {
+        filteredForMain.forEach(char => {
+            const mainLabel = document.createElement('label');
+            mainLabel.style.display = 'block';
+            mainLabel.style.padding = '0.3rem';
+            mainLabel.style.cursor = 'pointer';
+            mainLabel.onmouseenter = function() { this.style.background = '#f8f9fa'; };
+            mainLabel.onmouseleave = function() { this.style.background = 'transparent'; };
+            mainLabel.innerHTML = `
+                <input type="checkbox" class="char-checkbox-main" value="${char.title}" style="margin-right: 0.5rem;">
+                <span style="font-size: 0.9rem;">${char.name || char.title}</span>
+            `;
+            mainContainer.appendChild(mainLabel);
+        });
+    }
+    
+    // 조연 체크박스
+    if (filteredForSupp.length === 0) {
+        suppContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem; padding: 1rem;">검색 결과가 없습니다.</p>';
+    } else {
+        filteredForSupp.forEach(char => {
+            const suppLabel = document.createElement('label');
+            suppLabel.style.display = 'block';
+            suppLabel.style.padding = '0.3rem';
+            suppLabel.style.cursor = 'pointer';
+            suppLabel.onmouseenter = function() { this.style.background = '#f8f9fa'; };
+            suppLabel.onmouseleave = function() { this.style.background = 'transparent'; };
+            suppLabel.innerHTML = `
+                <input type="checkbox" class="char-checkbox-supp" value="${char.title}" style="margin-right: 0.5rem;">
+                <span style="font-size: 0.9rem;">${char.name || char.title}</span>
+            `;
+            suppContainer.appendChild(suppLabel);
+        });
+    }
+    
+    // 체크 상태 복원
+    if (currentEpisodeData.main_characters) {
+        document.querySelectorAll('.char-checkbox-main').forEach(checkbox => {
+            checkbox.checked = currentEpisodeData.main_characters.includes(checkbox.value);
+        });
+    }
+    
+    if (currentEpisodeData.supporting_characters) {
+        document.querySelectorAll('.char-checkbox-supp').forEach(checkbox => {
+            checkbox.checked = currentEpisodeData.supporting_characters.includes(checkbox.value);
+        });
+    }
 }
 
 // 에피소드 저장
