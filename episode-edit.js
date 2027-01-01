@@ -149,11 +149,17 @@ async function loadColors() {
 async function loadCharacters() {
     try {
         const res = await fetch('/api/images');
+        console.log('Fetch /api/images response:', res.status);
         if (res.ok) {
             const allData = await res.json();
+            console.log('Total images loaded:', allData.length);
+            console.log('Sample data:', allData.slice(0, 3));
             // 캐릭터 카테고리만 필터링
             characters = allData.filter(item => item.category === '캐릭터');
-            console.log('Loaded characters:', characters.length);
+            console.log('Filtered characters:', characters.length);
+            console.log('Character names:', characters.map(c => c.name || c.title));
+        } else {
+            console.error('Failed to fetch images:', res.status, res.statusText);
         }
     } catch (e) {
         console.error('캐릭터 로드 실패:', e);
@@ -341,12 +347,15 @@ function renderCharacterOptions() {
     const mainContainer = document.getElementById('main-characters');
     const suppContainer = document.getElementById('supporting-characters');
     
+    console.log('Rendering character options, characters:', characters.length);
+    
     mainContainer.innerHTML = '';
     suppContainer.innerHTML = '';
     
     if (characters.length === 0) {
         mainContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem;">캐릭터가 없습니다.</p>';
         suppContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem;">캐릭터가 없습니다.</p>';
+        console.warn('No characters to render');
         return;
     }
     
