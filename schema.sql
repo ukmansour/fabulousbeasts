@@ -94,3 +94,46 @@ INSERT OR IGNORE INTO timeline_content (id, content) VALUES (1, '');
 CREATE INDEX IF NOT EXISTS idx_timeline_episodes_type ON timeline_episodes(type);
 CREATE INDEX IF NOT EXISTS idx_episode_characters_character ON episode_characters(character_id);
 CREATE INDEX IF NOT EXISTS idx_episode_characters_role ON episode_characters(role);
+
+-- 타임라인 색상 팔레트
+CREATE TABLE IF NOT EXISTS timeline_colors (
+    name TEXT PRIMARY KEY,
+    hex TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 타임라인 에피소드 정보
+CREATE TABLE IF NOT EXISTS timeline_episodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,           -- 'manga' or 'anime'
+    episode_num INTEGER NOT NULL,
+    color TEXT,                   -- 색상 이름 (timeline_colors.name 참조)
+    notes TEXT,                   -- 에피소드 설명 (Markdown)
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(type, episode_num)
+);
+
+-- 에피소드-캐릭터 관계 (주연/조연)
+CREATE TABLE IF NOT EXISTS episode_characters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    episode_id INTEGER NOT NULL,
+    character_id TEXT NOT NULL,   -- wiki_pages.title
+    role TEXT NOT NULL,           -- 'main' or 'supporting'
+    FOREIGN KEY (episode_id) REFERENCES timeline_episodes(id) ON DELETE CASCADE
+);
+
+-- 타임라인 문서 콘텐츠
+CREATE TABLE IF NOT EXISTS timeline_content (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    content TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 기본 콘텐츠 삽입
+INSERT OR IGNORE INTO timeline_content (id, content) VALUES (1, '');
+
+-- 인덱스
+CREATE INDEX IF NOT EXISTS idx_timeline_episodes_type_num ON timeline_episodes(type, episode_num);
+CREATE INDEX IF NOT EXISTS idx_episode_characters_episode ON episode_characters(episode_id);
+CREATE INDEX IF NOT EXISTS idx_episode_characters_character ON episode_characters(character_id);
