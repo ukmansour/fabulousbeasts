@@ -833,6 +833,8 @@ async function addTimelineColor() {
     const name = document.getElementById('new-color-name').value.trim();
     const hex = document.getElementById('new-color-hex').value.trim();
     
+    console.log('Adding timeline color:', { name, hex });
+    
     if (!name) {
         alert('편목 이름을 입력하세요.');
         return;
@@ -849,11 +851,14 @@ async function addTimelineColor() {
     }
     
     try {
+        console.log('Sending POST request to /api/timeline/colors');
         const res = await fetch('/api/timeline/colors', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, hex })
         });
+        
+        console.log('Response status:', res.status);
         
         if (res.ok) {
             alert('편목이 추가되었습니다!');
@@ -861,11 +866,13 @@ async function addTimelineColor() {
             document.getElementById('new-color-hex').value = '';
             await loadTimelineColors();
         } else {
-            alert('편목 추가 실패: ' + await res.text());
+            const errorText = await res.text();
+            console.error('Error response:', errorText);
+            alert('편목 추가 실패: ' + errorText);
         }
     } catch (e) {
         console.error('편목 추가 실패:', e);
-        alert('편목 추가 중 오류가 발생했습니다.');
+        alert('편목 추가 중 오류가 발생했습니다: ' + e.message);
     }
 }
 
@@ -875,10 +882,8 @@ window.deleteTimelineColor = async function(name) {
     }
     
     try {
-        const res = await fetch('/api/timeline/colors', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name })
+        const res = await fetch(`/api/timeline/colors/${encodeURIComponent(name)}`, {
+            method: 'DELETE'
         });
         
         if (res.ok) {
@@ -897,8 +902,22 @@ window.deleteTimelineColor = async function(name) {
 window.addEventListener('adminTabSwitch', (e) => {
     if (e.detail === 'timeline') {
         loadTimelineColors();
+        // 탭이 로드된 후 이벤트 리스너 연결
+        setTimeout(() => {
+            const addBtn = document.getElementById('add-timeline-color-btn');
+            if (addBtn && !addBtn.dataset.listenerAdded) {
+                addBtn.addEventListener('click', addTimelineColor);
+                addBtn.dataset.listenerAdded = 'true';
+            }
+        }, 100);
     }
 });
 
-// 추가 버튼 이벤트
-document.getElementById('add-timeline-color-btn')?.addEventListener('click', addTimelineColor);
+// 페이지 로드 시에도 시도
+document.addEventListener('DOMContentLoaded', () => {
+    const addBtn = document.getElementById('add-timeline-color-btn');
+    if (addBtn && !addBtn.dataset.listenerAdded) {
+        addBtn.addEventListener('click', addTimelineColor);
+        addBtn.dataset.listenerAdded = 'true';
+    }
+});
