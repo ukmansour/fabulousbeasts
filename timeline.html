@@ -62,6 +62,38 @@
                 <button id="add-color-btn" style="padding: 0.5rem 1rem; background: #495057; color: white; border: 1px solid #495057; cursor: pointer; font-weight: 700; font-size: 0.9rem;">추가</button>
             </div>
         </section>
+
+        <!-- 문서 섹션 -->
+        <section class="timeline-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 class="section-title" style="margin-bottom: 0;">타임라인 설명</h2>
+                <button id="edit-doc-btn" style="display: none; padding: 0.5rem 1rem; background: #495057; color: white; border: 1px solid #495057; cursor: pointer; font-weight: 700; font-size: 0.9rem; border-radius: 3px;">편집</button>
+            </div>
+            
+            <!-- 읽기 모드 -->
+            <div id="timeline-doc-view" class="wiki-content" style="min-height: 200px; line-height: 1.8; padding: 1.5rem; background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 4px;">
+                <p style="color: #999;">내용이 없습니다.</p>
+            </div>
+            
+            <!-- 편집 모드 -->
+            <div id="timeline-doc-edit" style="display: none;">
+                <div style="background: #f8f9fa; padding: 0.5rem; border: 1px solid #ddd; border-bottom: none; border-radius: 4px 4px 0 0; display: flex; gap: 0.25rem; flex-wrap: wrap;">
+                    <button class="doc-toolbar-btn" data-insert="## ">제목</button>
+                    <button class="doc-toolbar-btn" data-insert="### ">소제목</button>
+                    <button class="doc-toolbar-btn" data-wrap="**">굵게</button>
+                    <button class="doc-toolbar-btn" data-wrap="*">기울임</button>
+                    <button class="doc-toolbar-btn" data-insert="[링크 텍스트](URL)">링크</button>
+                    <button class="doc-toolbar-btn" data-insert="![이미지 설명](이미지 URL)">이미지</button>
+                    <button class="doc-toolbar-btn" data-insert="- ">목록</button>
+                    <button class="doc-toolbar-btn" data-insert="---">구분선</button>
+                </div>
+                <textarea id="timeline-doc-content" style="width: 100%; min-height: 300px; padding: 1rem; border: 1px solid #ddd; font-family: 'Consolas', monospace; font-size: 0.9rem; resize: vertical;" placeholder="Markdown 형식으로 작성하세요..."></textarea>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                    <button id="save-doc-btn" style="padding: 0.75rem 1.5rem; background: #495057; color: white; border: 1px solid #495057; cursor: pointer; font-weight: 700; font-size: 0.9rem; border-radius: 3px;">저장</button>
+                    <button id="cancel-doc-btn" style="padding: 0.75rem 1.5rem; background: #f8f9fa; color: #333; border: 1px solid #ddd; cursor: pointer; font-weight: 700; font-size: 0.9rem; border-radius: 3px;">취소</button>
+                </div>
+            </div>
+        </section>
     </div>
 
     <script type="module" src="timeline.js"></script>

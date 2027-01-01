@@ -457,3 +457,20 @@ body {
     background: #c82333;
     transform: scale(1.05);
 }
+
+/* 문서 툴바 버튼 */
+.doc-toolbar-btn {
+    padding: 0.4rem 0.8rem;
+    background: white;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    border-radius: 3px;
+}
+
+.doc-toolbar-btn:hover {
+    background: #e9ecef;
+    border-color: #999;
+}

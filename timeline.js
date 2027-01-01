@@ -62,11 +62,14 @@ onAuthStateChanged(auth, async (user) => {
 
 function updateAdminUI() {
     const colorManagement = document.getElementById('color-management');
+    const editDocBtn = document.getElementById('edit-doc-btn');
     
     if (isAdmin) {
         if (colorManagement) colorManagement.style.display = 'block';
+        if (editDocBtn) editDocBtn.style.display = 'block';
     } else {
         if (colorManagement) colorManagement.style.display = 'none';
+        if (editDocBtn) editDocBtn.style.display = 'none';
     }
 }
 
@@ -625,3 +628,141 @@ function hexToRgb(hex) {
         b: parseInt(result[3], 16)
     } : { r: 255, g: 255, b: 255 };
 }
+
+
+// ===== 문서 내용 관리 =====
+let timelineDocContent = '';
+
+async function loadTimelineDoc() {
+    try {
+        const res = await fetch('/api/timeline/content');
+        if (res.ok) {
+            const data = await res.json();
+            timelineDocContent = data.content || '';
+            renderTimelineDoc();
+        }
+    } catch (e) {
+        console.error('문서 로드 실패:', e);
+    }
+}
+
+function renderTimelineDoc() {
+    const viewDiv = document.getElementById('timeline-doc-view');
+    if (timelineDocContent) {
+        viewDiv.innerHTML = renderMarkdown(timelineDocContent);
+    } else {
+        viewDiv.innerHTML = '<p style="color: #999;">내용이 없습니다.</p>';
+    }
+}
+
+function renderMarkdown(markdown) {
+    let html = markdown;
+    
+    // 제목
+    html = html.replace(/^### (.+)$/gm, '<h3 style="font-size: 1.2rem; font-weight: 700; margin: 1.5rem 0 0.75rem;">$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2 style="font-size: 1.4rem; font-weight: 700; margin: 1.75rem 0 1rem;">$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1 style="font-size: 1.6rem; font-weight: 700; margin: 2rem 0 1rem;">$1</h1>');
+    
+    // 굵게/기울임
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    
+    // 링크
+    html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" style="color: #495057; text-decoration: underline;">$1</a>');
+    
+    // 이미지
+    html = html.replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" style="max-width: 100%; height: auto; margin: 1rem 0;">');
+    
+    // 목록
+    html = html.replace(/^- (.+)$/gm, '<li style="margin-left: 1.5rem;">$1</li>');
+    html = html.replace(/(<li.*<\/li>\n?)+/g, '<ul style="margin: 0.5rem 0;">$&</ul>');
+    
+    // 구분선
+    html = html.replace(/^---$/gm, '<hr style="margin: 1.5rem 0; border: none; border-top: 2px solid #e9ecef;">');
+    
+    // 줄바꿈
+    html = html.replace(/\n\n/g, '</p><p style="margin: 0.75rem 0;">');
+    html = '<p style="margin: 0.75rem 0;">' + html + '</p>';
+    
+    return html;
+}
+
+function enterDocEditMode() {
+    if (!isAdmin) {
+        alert('편집 권한이 없습니다.');
+        return;
+    }
+    
+    document.getElementById('timeline-doc-view').style.display = 'none';
+    document.getElementById('timeline-doc-edit').style.display = 'block';
+    document.getElementById('edit-doc-btn').style.display = 'none';
+    document.getElementById('timeline-doc-content').value = timelineDocContent;
+}
+
+function exitDocEditMode() {
+    document.getElementById('timeline-doc-view').style.display = 'block';
+    document.getElementById('timeline-doc-edit').style.display = 'none';
+    if (isAdmin) {
+        document.getElementById('edit-doc-btn').style.display = 'block';
+    }
+    renderTimelineDoc();
+}
+
+async function saveTimelineDoc() {
+    const content = document.getElementById('timeline-doc-content').value;
+    
+    try {
+        const res = await fetch('/api/timeline/content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content })
+        });
+        
+        if (res.ok) {
+            alert('저장되었습니다!');
+            timelineDocContent = content;
+            exitDocEditMode();
+        } else {
+            alert('저장 실패: ' + await res.text());
+        }
+    } catch (e) {
+        console.error('저장 실패:', e);
+        alert('저장 중 오류가 발생했습니다.');
+    }
+}
+
+// 툴바 버튼 이벤트
+function initDocToolbar() {
+    document.querySelectorAll('.doc-toolbar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const textarea = document.getElementById('timeline-doc-content');
+            const insert = btn.dataset.insert;
+            const wrap = btn.dataset.wrap;
+            
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            const selectedText = text.substring(start, end);
+            
+            if (wrap) {
+                const newText = text.substring(0, start) + wrap + selectedText + wrap + text.substring(end);
+                textarea.value = newText;
+                textarea.selectionStart = start + wrap.length;
+                textarea.selectionEnd = end + wrap.length;
+            } else if (insert) {
+                const newText = text.substring(0, start) + insert + text.substring(end);
+                textarea.value = newText;
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            }
+            
+            textarea.focus();
+        });
+    });
+}
+
+// 초기화에 추가
+document.getElementById('edit-doc-btn')?.addEventListener('click', enterDocEditMode);
+document.getElementById('save-doc-btn')?.addEventListener('click', saveTimelineDoc);
+document.getElementById('cancel-doc-btn')?.addEventListener('click', exitDocEditMode);
+initDocToolbar();
+loadTimelineDoc();
