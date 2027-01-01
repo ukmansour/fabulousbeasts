@@ -62,34 +62,14 @@ onAuthStateChanged(auth, async (user) => {
 
 function updateAdminUI() {
     const colorAddForm = document.getElementById('color-add-form');
-    const contentSection = document.getElementById('content-edit-section');
+    const editTimelineBtn = document.getElementById('edit-timeline-btn');
     
     if (isAdmin) {
         if (colorAddForm) colorAddForm.style.display = 'flex';
-        if (contentSection) {
-            contentSection.innerHTML = `
-                <h2 class="section-title">세계관 설명</h2>
-                <div class="content-editor">
-                    <textarea id="timeline-content" placeholder="여기에 세계관 설명을 작성하세요..."></textarea>
-                    <button id="save-content-btn">저장</button>
-                </div>
-            `;
-            // 저장 버튼 이벤트 재등록
-            document.getElementById('save-content-btn').addEventListener('click', async () => {
-                const content = document.getElementById('timeline-content').value;
-                const success = await saveTimelineContent(content);
-                if (success) {
-                    alert('저장되었습니다!');
-                } else {
-                    alert('저장 실패');
-                }
-            });
-            // 콘텐츠 로드
-            loadTimelineContent();
-        }
+        if (editTimelineBtn) editTimelineBtn.style.display = 'inline-block';
     } else {
         if (colorAddForm) colorAddForm.style.display = 'none';
-        if (contentSection) contentSection.style.display = 'none';
+        if (editTimelineBtn) editTimelineBtn.style.display = 'none';
     }
 }
 
@@ -98,10 +78,10 @@ function updateAdminUI() {
     await loadColors();
     await loadCharacters();
     await loadEpisodes();
+    await loadTimelineDocument();
     renderMangaGrid();
     renderAnimeGrid();
     renderColorList();
-    loadTimelineContent();
     initEventListeners();
 })();
 
@@ -198,6 +178,58 @@ async function loadTimelineContent() {
     } catch (e) {
         console.error('콘텐츠 로드 실패:', e);
     }
+}
+
+async function loadTimelineDocument() {
+    try {
+        const res = await fetch('/api/wiki/타임라인');
+        if (res.ok) {
+            const data = await res.json();
+            renderTimelineDocument(data.content || '');
+        } else {
+            renderTimelineDocument('');
+        }
+    } catch (e) {
+        console.error('타임라인 문서 로드 실패:', e);
+        renderTimelineDocument('');
+    }
+}
+
+function renderTimelineDocument(markdown) {
+    const contentArea = document.getElementById('timeline-document-content');
+    
+    if (!markdown) {
+        contentArea.innerHTML = '<p style="color: #999; text-align: center; padding: 3rem;">아직 작성된 내용이 없습니다. 편집 버튼을 눌러 문서를 작성해보세요!</p>';
+        return;
+    }
+    
+    // 간단한 Markdown 렌더링 (detail.js와 동일한 로직 사용)
+    let html = markdown;
+    
+    // 제목
+    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    
+    // 굵게/기울임
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    
+    // 링크
+    html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank">$1</a>');
+    
+    // 목록
+    html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+    
+    // 구분선
+    html = html.replace(/^---$/gm, '<hr>');
+    
+    // 줄바꿈
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = '<p>' + html + '</p>';
+    
+    contentArea.innerHTML = html;
 }
 
 async function saveTimelineContent(content) {
@@ -307,12 +339,75 @@ function createEpisodeCell(type, num) {
         }
     }
     
-    // 에피소드 편집 페이지로 이동
-    cell.addEventListener('click', () => {
-        window.location.href = `episode-edit.html?type=${type}&num=${num}`;
+    // 셀 클릭: 색상 변경 또는 에피소드 페이지로 이동
+    cell.addEventListener('click', (e) => {
+        if (!isAdmin) {
+            // 일반 사용자: 에피소드 페이지로 이동
+            window.location.href = `episode-edit.html?type=${type}&num=${num}`;
+        } else {
+            // 관리자: 색상 변경 프롬프트
+            if (e.shiftKey) {
+                // Shift+클릭: 에피소드 페이지로 이동
+                window.location.href = `episode-edit.html?type=${type}&num=${num}`;
+            } else {
+                // 일반 클릭: 색상 변경
+                openColorPicker(type, num, cell);
+            }
+        }
     });
     
     return cell;
+}
+
+// 색상 선택 프롬프트
+async function openColorPicker(type, num, cellElement) {
+    const colorNames = colors.map(c => c.name);
+    colorNames.unshift('없음');
+    
+    const currentEpisode = episodes.find(ep => ep.type === type && ep.episode_num === num);
+    const currentColor = currentEpisode?.color || '없음';
+    
+    const message = `${type === 'manga' ? '만화' : '애니'} ${num}화의 색상을 선택하세요:\n\n${colorNames.map((name, i) => `${i}. ${name}`).join('\n')}\n\n(Shift+클릭으로 상세 편집 가능)`;
+    const input = prompt(message, currentColor);
+    
+    if (input === null) return; // 취소
+    
+    // 번호 또는 이름으로 입력 가능
+    let selectedColor = '';
+    const inputNum = parseInt(input);
+    if (!isNaN(inputNum) && inputNum >= 0 && inputNum < colorNames.length) {
+        selectedColor = colorNames[inputNum] === '없음' ? '' : colorNames[inputNum];
+    } else {
+        selectedColor = input === '없음' ? '' : input;
+    }
+    
+    // 저장
+    const episodeData = {
+        type,
+        episode_num: num,
+        color: selectedColor || null,
+        notes: currentEpisode?.notes || null,
+        main_characters: currentEpisode?.main_characters || [],
+        supporting_characters: currentEpisode?.supporting_characters || []
+    };
+    
+    const success = await saveEpisode(episodeData);
+    if (success) {
+        await loadEpisodes();
+        // 셀 색상 업데이트
+        if (selectedColor) {
+            const color = colors.find(c => c.name === selectedColor);
+            if (color) {
+                cellElement.style.backgroundColor = color.hex;
+                const rgb = hexToRgb(color.hex);
+                const brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+                cellElement.style.color = brightness > 128 ? '#000' : '#fff';
+            }
+        } else {
+            cellElement.style.backgroundColor = 'white';
+            cellElement.style.color = '#333';
+        }
+    }
 }
 
 // ===== 색상 목록 렌더링 =====
