@@ -208,42 +208,122 @@ function renderViewMode() {
         contentView.innerHTML = '<p style="color: #999;">내용이 없습니다.</p>';
     }
     
-    // 색상
+    // 소속편목 (가로 전체, 색상 배경)
     const colorView = document.getElementById('episode-color-view');
     if (currentEpisodeData.color) {
         const color = colors.find(c => c.name === currentEpisodeData.color);
         if (color) {
-            colorView.innerHTML = `<div style="display: flex; align-items: center; gap: 0.5rem;"><div style="width: 20px; height: 20px; background: ${color.hex}; border: 1px solid #ddd; border-radius: 3px;"></div><span>${color.name}</span></div>`;
+            colorView.style.background = color.hex;
+            colorView.style.color = getContrastColor(color.hex);
+            colorView.textContent = color.name;
         } else {
+            colorView.style.background = '#f8f9fa';
+            colorView.style.color = '#333';
             colorView.textContent = currentEpisodeData.color;
         }
     } else {
+        colorView.style.background = '#f8f9fa';
+        colorView.style.color = '#999';
         colorView.textContent = '없음';
     }
     
-    // 주연 캐릭터
+    // 주연 캐릭터 (카드 형식)
     const mainView = document.getElementById('main-characters-view');
     if (currentEpisodeData.main_characters && currentEpisodeData.main_characters.length > 0) {
-        const names = currentEpisodeData.main_characters.map(id => {
+        mainView.innerHTML = '';
+        currentEpisodeData.main_characters.forEach(id => {
             const char = characters.find(c => c.title === id);
-            return char ? (char.name || id) : id;
+            if (char) {
+                const card = createCharacterCard(char);
+                mainView.appendChild(card);
+            }
         });
-        mainView.textContent = names.join(', ');
     } else {
-        mainView.textContent = '없음';
+        mainView.innerHTML = '<p style="color: #999; width: 100%;">없음</p>';
     }
     
-    // 조연 캐릭터
+    // 조연 캐릭터 (카드 형식)
     const suppView = document.getElementById('supporting-characters-view');
     if (currentEpisodeData.supporting_characters && currentEpisodeData.supporting_characters.length > 0) {
-        const names = currentEpisodeData.supporting_characters.map(id => {
+        suppView.innerHTML = '';
+        currentEpisodeData.supporting_characters.forEach(id => {
             const char = characters.find(c => c.title === id);
-            return char ? (char.name || id) : id;
+            if (char) {
+                const card = createCharacterCard(char);
+                suppView.appendChild(card);
+            }
         });
-        suppView.textContent = names.join(', ');
     } else {
-        suppView.textContent = '없음';
+        suppView.innerHTML = '<p style="color: #999; width: 100%;">없음</p>';
     }
+}
+
+// 캐릭터 카드 생성
+function createCharacterCard(char) {
+    const card = document.createElement('a');
+    card.href = `detail.html#${encodeURIComponent(char.title)}`;
+    card.style.cssText = `
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: #333;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: white;
+        transition: all 0.2s;
+        min-width: 100px;
+    `;
+    
+    card.onmouseenter = function() {
+        this.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+        this.style.transform = 'translateY(-2px)';
+    };
+    card.onmouseleave = function() {
+        this.style.boxShadow = 'none';
+        this.style.transform = 'translateY(0)';
+    };
+    
+    // 프로필 이미지
+    const img = document.createElement('img');
+    img.src = char.image || 'https://via.placeholder.com/80?text=No+Image';
+    img.alt = char.name || char.title;
+    img.style.cssText = `
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 0.5rem;
+        border: 2px solid #e9ecef;
+    `;
+    card.appendChild(img);
+    
+    // 이름
+    const name = document.createElement('div');
+    name.textContent = char.name || char.title;
+    name.style.cssText = `
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-align: center;
+        word-break: keep-all;
+    `;
+    card.appendChild(name);
+    
+    return card;
+}
+
+// 배경색에 따른 텍스트 색상 결정
+function getContrastColor(hexColor) {
+    // HEX를 RGB로 변환
+    const r = parseInt(hexColor.substr(1, 2), 16);
+    const g = parseInt(hexColor.substr(3, 2), 16);
+    const b = parseInt(hexColor.substr(5, 2), 16);
+    
+    // 밝기 계산 (YIQ 공식)
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+    
+    return brightness > 128 ? '#333' : '#fff';
 }
 
 // Markdown 렌더링
