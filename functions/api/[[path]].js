@@ -1313,7 +1313,7 @@ export async function onRequest(context) {
     if (request.method === "GET" && apiPath === "/timeline/episodes") {
         try {
             const { results } = await env.DB.prepare(`
-                SELECT e.id, e.type, e.episode_num, e.color, e.notes,
+                SELECT e.id, e.type, e.episode_num, e.title, e.color, e.notes,
                     GROUP_CONCAT(CASE WHEN ec.role = 'main' THEN ec.character_id END) as main_characters,
                     GROUP_CONCAT(CASE WHEN ec.role = 'supporting' THEN ec.character_id END) as supporting_characters
                 FROM timeline_episodes e
@@ -1338,20 +1338,28 @@ export async function onRequest(context) {
     // POST /api/timeline/episodes - 에피소드 저장
     if (request.method === "POST" && apiPath === "/timeline/episodes") {
         try {
-            const { type, episode_num, color, notes, main_characters, supporting_characters } = await request.json();
+            const { type, episode_num, title, color, notes, main_characters, supporting_characters } = await request.json();
             if (!type || !episode_num) {
                 return new Response(JSON.stringify({ error: "Missing type or episode_num" }), { status: 400, headers: corsHeaders });
             }
 
+            // title 컬럼 추가 (없으면)
+            try {
+                await env.DB.prepare(`ALTER TABLE timeline_episodes ADD COLUMN title TEXT`).run();
+            } catch (e) {
+                // 이미 존재하면 무시
+            }
+
             // 에피소드 저장
             await env.DB.prepare(`
-                INSERT INTO timeline_episodes (type, episode_num, color, notes)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO timeline_episodes (type, episode_num, title, color, notes)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(type, episode_num) DO UPDATE SET
+                    title = excluded.title,
                     color = excluded.color,
                     notes = excluded.notes,
                     updated_at = CURRENT_TIMESTAMP
-            `).bind(type, episode_num, color || null, notes || null).run();
+            `).bind(type, episode_num, title || null, color || null, notes || null).run();
 
             // 에피소드 ID 조회
             const episode = await env.DB.prepare("SELECT id FROM timeline_episodes WHERE type = ? AND episode_num = ?").bind(type, episode_num).first();

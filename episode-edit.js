@@ -200,6 +200,17 @@ async function loadEpisodeData() {
 
 // 읽기 모드 렌더링
 function renderViewMode() {
+    // 제목 표시 (커스텀 제목이 있으면 우선 사용)
+    const typeText = episodeType === 'manga' ? '만화' : '애니';
+    const titleEl = document.getElementById('episode-title');
+    if (currentEpisodeData.title) {
+        titleEl.textContent = currentEpisodeData.title;
+        document.title = `${currentEpisodeData.title} - 유수언`;
+    } else {
+        titleEl.textContent = `${typeText} ${episodeNum}화`;
+        document.title = `${typeText} ${episodeNum}화 - 유수언`;
+    }
+    
     // 내용
     const contentView = document.getElementById('episode-content-view');
     if (currentEpisodeData.notes) {
@@ -374,6 +385,7 @@ function enterEditMode() {
     document.getElementById('edit-mode-btn').style.display = 'none';
     
     // 편집 폼에 데이터 채우기
+    document.getElementById('episode-title-input').value = currentEpisodeData.title || '';
     document.getElementById('episode-content').value = currentEpisodeData.notes || '';
     
     if (currentEpisodeData.color) {
@@ -479,6 +491,7 @@ async function saveEpisode(e) {
         return;
     }
     
+    const title = document.getElementById('episode-title-input').value.trim();
     const color = document.getElementById('episode-color').value;
     const content = document.getElementById('episode-content').value;
     
@@ -489,6 +502,7 @@ async function saveEpisode(e) {
     const data = {
         type: episodeType,
         episode_num: episodeNum,
+        title: title || null,
         color: color || null,
         notes: content || null,
         main_characters: mainChars,
