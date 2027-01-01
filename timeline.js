@@ -351,8 +351,10 @@ async function saveTimelineContent(content) {
 
 // ===== 만화 격자 렌더링 (100화씩 접기) =====
 function renderMangaGrid() {
-    const container = document.getElementById('manga-grid').parentElement;
-    container.innerHTML = '<h2 class="section-title">만화</h2>';
+    const grid = document.getElementById('manga-grid');
+    if (!grid) return;
+    
+    grid.innerHTML = ''; // 그리드만 비우기
     
     for (let group = 0; group < 13; group++) {
         const start = group * 100 + 1;
@@ -368,10 +370,10 @@ function renderMangaGrid() {
             <div class="episode-grid" data-cols="${currentCols}"></div>
         `;
         
-        const grid = groupDiv.querySelector('.episode-grid');
+        const groupGrid = groupDiv.querySelector('.episode-grid');
         for (let i = start; i <= end; i++) {
             const cell = createEpisodeCell('manga', i);
-            grid.appendChild(cell);
+            groupGrid.appendChild(cell);
         }
         
         // 접기/펼치기 이벤트
@@ -379,14 +381,16 @@ function renderMangaGrid() {
             groupDiv.classList.toggle('collapsed');
         });
         
-        container.appendChild(groupDiv);
+        grid.appendChild(groupDiv);
     }
 }
 
 // ===== 애니 격자 렌더링 (12화씩 접기) =====
 function renderAnimeGrid() {
-    const container = document.getElementById('anime-grid').parentElement;
-    container.innerHTML = '<h2 class="section-title">애니메이션</h2>';
+    const grid = document.getElementById('anime-grid');
+    if (!grid) return;
+    
+    grid.innerHTML = ''; // 그리드만 비우기
     
     for (let group = 0; group < 6; group++) {
         const start = group * 12 + 1;
@@ -402,10 +406,10 @@ function renderAnimeGrid() {
             <div class="episode-grid" data-cols="${currentCols}"></div>
         `;
         
-        const grid = groupDiv.querySelector('.episode-grid');
+        const groupGrid = groupDiv.querySelector('.episode-grid');
         for (let i = start; i <= end; i++) {
             const cell = createEpisodeCell('anime', i);
-            grid.appendChild(cell);
+            groupGrid.appendChild(cell);
         }
         
         // 접기/펼치기 이벤트
@@ -413,7 +417,7 @@ function renderAnimeGrid() {
             groupDiv.classList.toggle('collapsed');
         });
         
-        container.appendChild(groupDiv);
+        grid.appendChild(groupDiv);
     }
 }
 
