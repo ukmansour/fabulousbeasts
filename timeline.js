@@ -62,28 +62,12 @@ onAuthStateChanged(auth, async (user) => {
 
 function updateAdminUI() {
     const colorAddForm = document.getElementById('color-add-form');
-    const editTimelineBtn = document.getElementById('edit-timeline-btn');
     
     if (isAdmin) {
         if (colorAddForm) colorAddForm.style.display = 'flex';
-        if (editTimelineBtn) {
-            editTimelineBtn.style.display = 'inline-block';
-            // 편집 버튼 클릭 이벤트
-            editTimelineBtn.onclick = enterTimelineEditMode;
-        }
     } else {
         if (colorAddForm) colorAddForm.style.display = 'none';
-        if (editTimelineBtn) editTimelineBtn.style.display = 'none';
     }
-    
-    // 저장/취소 버튼 이벤트
-    const saveBtn = document.getElementById('save-timeline-doc-btn');
-    const cancelBtn = document.getElementById('cancel-timeline-edit-btn');
-    if (saveBtn) saveBtn.onclick = saveTimelineDocument;
-    if (cancelBtn) cancelBtn.onclick = exitTimelineEditMode;
-    
-    // 툴바 버튼 이벤트
-    initTimelineToolbar();
 }
 
 // ===== 초기화 =====
@@ -91,7 +75,6 @@ function updateAdminUI() {
     await loadColors();
     await loadCharacters();
     await loadEpisodes();
-    await loadTimelineDocument();
     renderMangaGrid();
     renderAnimeGrid();
     renderColorList();
