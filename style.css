@@ -1082,58 +1082,9 @@ body {
     background: #2d5aa8;
 }
 
-/* Split View Container */
-.split-view-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    height: calc(100vh - var(--header-height) - 50px); /* 헤더와 footer 제외 */
-    overflow: hidden;
-}
-
-.split-left-panel,
-.split-right-panel {
-    overflow-y: auto;
-    height: 100%;
-}
-
-.split-left-panel {
-    background: var(--bg-side);
-    border-right: 1px solid var(--border-color);
-    padding: 1rem 0.5rem;
-    display: grid;
-    grid-template-columns: 1fr 300px;
-    gap: 1rem;
-}
-
-.split-right-panel {
-    background: white;
-}
-
-@media (max-width: 1400px) {
-    .split-view-container {
-        grid-template-columns: 1fr;
-    }
-    .split-right-panel {
-        display: none;
-    }
-}
-
-@media (max-width: 1024px) {
-    .split-left-panel {
-        grid-template-columns: 1fr;
-    }
-    .split-left-panel .wiki-sidebar {
-        display: none;
-    }
-}
-
 /* 유수언 문서/만화 2분할 버튼 반응형 */
 @media (max-width: 768px) {
-    .split-left-panel .wiki-article > div > div[style*="grid-template-columns: 1fr 1fr"] {
+    div[style*="grid-template-columns: 1fr 1fr"] {
         grid-template-columns: 1fr !important;
     }
 }
