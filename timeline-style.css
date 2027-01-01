@@ -493,10 +493,11 @@ body {
         margin-bottom: 0.75rem;
     }
     
-    /* 에피소드 셀 크기 조정 */
+    /* 에피소드 셀 크기 조정 - 가로세로 비율 조정 */
     .episode-cell {
+        aspect-ratio: 3 / 2 !important; /* 2:1에서 3:2로 변경 (더 정사각형에 가깝게) */
         font-size: 0.75rem;
-        min-height: 35px;
+        min-height: 30px;
     }
     
     /* 격자 컬럼 수 조정 - 작은 화면에서는 5개 */
@@ -546,10 +547,11 @@ body {
         margin-bottom: 0.75rem;
     }
     
-    /* 에피소드 셀 크기 조정 */
+    /* 에피소드 셀 크기 조정 - 가로세로 비율 조정 */
     .episode-cell {
+        aspect-ratio: 5 / 3 !important; /* 2:1에서 5:3으로 변경 */
         font-size: 0.85rem;
-        min-height: 40px;
+        min-height: 35px;
     }
     
     /* 격자 컬럼 수 조정 - 중간 화면에서는 더 여유있게 */
@@ -587,6 +589,12 @@ body {
 
 /* 작은 태블릿 (769px ~ 992px) */
 @media (min-width: 769px) and (max-width: 992px) {
+    /* 에피소드 셀 크기 조정 */
+    .episode-cell {
+        aspect-ratio: 9 / 5 !important; /* 2:1에서 9:5로 변경 */
+        font-size: 0.9rem;
+    }
+    
     /* 격자 컬럼 수 조정 - 태블릿에서는 거의 풀 사이즈 */
     .episode-grid[data-cols="20"] {
         grid-template-columns: repeat(15, 1fr) !important;
@@ -594,9 +602,5 @@ body {
     
     .episode-grid[data-cols="10"] {
         grid-template-columns: repeat(10, 1fr) !important;
-    }
-    
-    .episode-cell {
-        font-size: 0.9rem;
     }
 }
