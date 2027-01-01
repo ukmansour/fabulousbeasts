@@ -376,6 +376,8 @@ async function saveEpisode(e) {
         supporting_characters: suppChars
     };
     
+    console.log('Saving episode data:', data);
+    
     try {
         const res = await fetch('/api/timeline/episodes', {
             method: 'POST',
@@ -383,15 +385,21 @@ async function saveEpisode(e) {
             body: JSON.stringify(data)
         });
         
+        console.log('Save response status:', res.status);
+        
         if (res.ok) {
+            const result = await res.json();
+            console.log('Save result:', result);
             alert('저장되었습니다!');
             currentEpisodeData = data;
             exitEditMode();
         } else {
-            alert('저장 실패');
+            const errorText = await res.text();
+            console.error('Save failed:', errorText);
+            alert('저장 실패: ' + errorText);
         }
     } catch (e) {
         console.error('저장 실패:', e);
-        alert('저장 중 오류가 발생했습니다.');
+        alert('저장 중 오류가 발생했습니다: ' + e.message);
     }
 }
