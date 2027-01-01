@@ -498,13 +498,11 @@ body {
         min-height: 40px;
     }
     
-    /* 격자 컬럼 수 조정 */
-    .episode-grid[data-cols="20"] {
-        grid-template-columns: repeat(10, 1fr);
-    }
-    
-    .episode-grid[data-cols="10"] {
-        grid-template-columns: repeat(5, 1fr);
+    /* 격자 컬럼 수 조정 - 모바일에서는 모두 5개로 */
+    .episode-grid[data-cols="20"],
+    .episode-grid[data-cols="10"],
+    .episode-grid[data-cols="5"] {
+        grid-template-columns: repeat(5, 1fr) !important;
     }
     
     /* 타이틀 크기 조정 */
