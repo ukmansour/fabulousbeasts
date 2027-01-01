@@ -143,9 +143,12 @@ async function loadColors() {
 // 캐릭터 목록 로드
 async function loadCharacters() {
     try {
-        const res = await fetch('/api/characters/list');
+        const res = await fetch('/api/images');
         if (res.ok) {
-            characters = await res.json();
+            const allData = await res.json();
+            // 캐릭터 카테고리만 필터링
+            characters = allData.filter(item => item.category === '캐릭터');
+            console.log('Loaded characters:', characters.length);
         }
     } catch (e) {
         console.error('캐릭터 로드 실패:', e);
@@ -209,8 +212,8 @@ function renderViewMode() {
     const mainView = document.getElementById('main-characters-view');
     if (currentEpisodeData.main_characters && currentEpisodeData.main_characters.length > 0) {
         const names = currentEpisodeData.main_characters.map(id => {
-            const char = characters.find(c => c.id === id);
-            return char ? (char.name_ko || id) : id;
+            const char = characters.find(c => c.title === id);
+            return char ? (char.name || id) : id;
         });
         mainView.textContent = names.join(', ');
     } else {
@@ -221,8 +224,8 @@ function renderViewMode() {
     const suppView = document.getElementById('supporting-characters-view');
     if (currentEpisodeData.supporting_characters && currentEpisodeData.supporting_characters.length > 0) {
         const names = currentEpisodeData.supporting_characters.map(id => {
-            const char = characters.find(c => c.id === id);
-            return char ? (char.name_ko || id) : id;
+            const char = characters.find(c => c.title === id);
+            return char ? (char.name || id) : id;
         });
         suppView.textContent = names.join(', ');
     } else {
@@ -335,13 +338,13 @@ function renderCharacterOptions() {
     
     characters.forEach(char => {
         const mainOpt = document.createElement('option');
-        mainOpt.value = char.id;
-        mainOpt.textContent = char.name_ko || char.id;
+        mainOpt.value = char.title; // title을 ID로 사용
+        mainOpt.textContent = char.name || char.title;
         mainSelect.appendChild(mainOpt);
         
         const suppOpt = document.createElement('option');
-        suppOpt.value = char.id;
-        suppOpt.textContent = char.name_ko || char.id;
+        suppOpt.value = char.title;
+        suppOpt.textContent = char.name || char.title;
         suppSelect.appendChild(suppOpt);
     });
 }
