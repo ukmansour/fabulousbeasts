@@ -78,6 +78,13 @@ body {
     border-color: var(--primary-color);
 }
 
+/* 에피소드 격자 컨테이너 - 세로 배치 */
+#manga-grid, #anime-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 /* 에피소드 격자 */
 .episode-grid {
     display: grid;
