@@ -11,10 +11,11 @@
         .editor-header { border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 2rem; }
         .editor-header h1 { font-size: 2rem; font-weight: 800; }
         
-        .edit-grid { display: grid; grid-template-columns: 1fr 350px; gap: 2rem; }
+        /* 편집 모드를 단일 컬럼으로 변경 */
+        .edit-grid { display: block; }
         
-        .main-edit-area { background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; }
-        .sidebar-edit-area { background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px; }
+        .main-edit-area { background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 1rem; }
+        .sidebar-edit-area { background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
         
         /* Toolbar */
         .editor-toolbar { 
@@ -89,33 +90,37 @@
     <div class="editor-container">
         <div class="editor-header">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h1 id="episode-title">에피소드</h1>
-                <button id="edit-mode-btn" style="display: none; padding: 0.75rem 1.5rem; background: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.95rem;">편집</button>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="timeline.html" style="padding: 0.75rem 1.5rem; background: white; color: var(--primary-color); border: 2px solid var(--primary-color); text-decoration: none; border-radius: 4px; font-weight: 700; font-size: 0.95rem;">돌아가기</a>
+                    <button id="doc-tab" style="padding: 0.75rem 1.5rem; background: var(--primary-color); color: white; border: 2px solid var(--primary-color); border-radius: 4px; font-weight: 700; font-size: 0.95rem; cursor: pointer;">문서</button>
+                </div>
+                <button id="edit-mode-btn" style="display: none; padding: 0.75rem 1.5rem; background: #f0f0f0; color: #333; border: none; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.95rem;">편집</button>
             </div>
+            <h1 id="episode-title" style="margin-top: 1.5rem;">에피소드</h1>
         </div>
 
         <!-- 읽기 모드 -->
         <div id="view-mode" style="display: block;">
-            <div class="view-grid" style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem; margin-bottom: 2rem;">
-                <div class="main-view-area" style="background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px;">
-                    <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem; color: var(--primary-dark);">내용</h2>
-                    <div id="episode-content-view" class="wiki-content" style="min-height: 200px;">
-                        <p style="color: #999;">내용이 없습니다.</p>
-                    </div>
+            <div class="main-view-area" style="background: white; padding: 2rem; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 2rem;">
+                <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem; color: var(--primary-dark);">내용</h2>
+                <div id="episode-content-view" class="wiki-content" style="min-height: 200px;">
+                    <p style="color: #999;">내용이 없습니다.</p>
                 </div>
-                <div class="sidebar-view-area" style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
-                    <div style="margin-bottom: 1.5rem;">
-                        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">소속편목</h3>
-                        <div id="episode-color-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px;">없음</div>
-                    </div>
-                    <div style="margin-bottom: 1.5rem;">
-                        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">주연 캐릭터</h3>
-                        <div id="main-characters-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px; min-height: 50px;">없음</div>
-                    </div>
-                    <div>
-                        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">조연 캐릭터</h3>
-                        <div id="supporting-characters-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px; min-height: 50px;">없음</div>
-                    </div>
+            </div>
+            
+            <!-- 메타 정보 (하단) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">소속편목</h3>
+                    <div id="episode-color-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px;">없음</div>
+                </div>
+                <div style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">주연 캐릭터</h3>
+                    <div id="main-characters-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px; min-height: 50px;">없음</div>
+                </div>
+                <div style="background: #f9f9f9; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem;">조연 캐릭터</h3>
+                    <div id="supporting-characters-view" style="padding: 0.75rem; background: white; border: 1px solid #ddd; border-radius: 4px; min-height: 50px;">없음</div>
                 </div>
             </div>
         </div>
