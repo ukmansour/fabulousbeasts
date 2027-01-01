@@ -215,16 +215,16 @@ function renderViewMode() {
         if (color) {
             colorView.style.background = color.hex;
             colorView.style.color = getContrastColor(color.hex);
-            colorView.textContent = color.name;
+            colorView.innerHTML = `<span style="font-size: 0.9rem; opacity: 0.8;">소속편목</span><br><span style="font-size: 1.2rem;">${color.name}</span>`;
         } else {
             colorView.style.background = '#f8f9fa';
             colorView.style.color = '#333';
-            colorView.textContent = currentEpisodeData.color;
+            colorView.innerHTML = `<span style="font-size: 0.9rem; opacity: 0.8;">소속편목</span><br><span style="font-size: 1.2rem;">${currentEpisodeData.color}</span>`;
         }
     } else {
         colorView.style.background = '#f8f9fa';
         colorView.style.color = '#999';
-        colorView.textContent = '없음';
+        colorView.innerHTML = `<span style="font-size: 0.9rem; opacity: 0.8;">소속편목</span><br><span style="font-size: 1.2rem;">없음</span>`;
     }
     
     // 주연 캐릭터 (카드 형식)
