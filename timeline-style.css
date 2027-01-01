@@ -474,3 +474,55 @@ body {
     background: #e9ecef;
     border-color: #999;
 }
+
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+    /* 에피소드 격자 컨테이너 - 명시적으로 세로 배치 */
+    #manga-grid, #anime-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.75rem;
+        width: 100%;
+    }
+    
+    /* 에피소드 그룹 - 세로 배치 */
+    .episode-group {
+        display: block !important;
+        width: 100%;
+        margin-bottom: 0.75rem;
+    }
+    
+    /* 에피소드 셀 크기 조정 */
+    .episode-cell {
+        font-size: 0.85rem;
+        min-height: 40px;
+    }
+    
+    /* 격자 컬럼 수 조정 */
+    .episode-grid[data-cols="20"] {
+        grid-template-columns: repeat(10, 1fr);
+    }
+    
+    .episode-grid[data-cols="10"] {
+        grid-template-columns: repeat(5, 1fr);
+    }
+    
+    /* 타이틀 크기 조정 */
+    .timeline-title {
+        font-size: 1.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+    }
+    
+    /* 줌 컨트롤 */
+    .zoom-controls {
+        flex-wrap: wrap;
+    }
+    
+    .zoom-btn {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+    }
+}
