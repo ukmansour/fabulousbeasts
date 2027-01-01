@@ -204,7 +204,7 @@ function renderMangaGrid() {
         const end = Math.min(start + 99, 1300);
         
         const groupDiv = document.createElement('div');
-        groupDiv.className = 'episode-group';
+        groupDiv.className = 'episode-group collapsed';
         groupDiv.innerHTML = `
             <div class="episode-group-header">
                 <span class="episode-group-title">${start}화 ~ ${end}화</span>
@@ -238,7 +238,7 @@ function renderAnimeGrid() {
         const end = Math.min(start + 11, 72);
         
         const groupDiv = document.createElement('div');
-        groupDiv.className = 'episode-group';
+        groupDiv.className = 'episode-group collapsed';
         groupDiv.innerHTML = `
             <div class="episode-group-header">
                 <span class="episode-group-title">${start}화 ~ ${end}화</span>
