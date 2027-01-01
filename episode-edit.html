@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에피소드 편집 - 유수언</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="episode-edit.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <img src="https://static.wikitide.net/youshouyanwiki/thumb/a/a0/YouShouTransparent2.png/450px-YouShouTransparent2.png" alt="Logo">
+                <span>유수언</span>
+            </a>
+            <div style="flex: 1;"></div>
+            <nav class="top-nav">
+                <a href="timeline.html" class="nav-link">타임라인으로</a>
+                <span id="user-info" style="display:flex;align-items:center;gap:0.5rem;margin-left:0.5rem;white-space:nowrap;"></span>
+            </nav>
+        </div>
+    </header>
+
+    <div class="episode-edit-container">
+        <div class="episode-header">
+            <h1 id="episode-title">로딩 중...</h1>
+            <div id="admin-notice" style="display:none; padding: 1rem; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; margin-bottom: 1rem;">
+                ⚠️ 관리자만 편집할 수 있습니다. 로그인 후 이용해주세요.
+            </div>
+        </div>
+
+        <div class="episode-content">
+            <!-- 색상 선택 -->
+            <section class="edit-section">
+                <h2>색상</h2>
+                <select id="episode-color" disabled>
+                    <option value="">없음</option>
+                </select>
+            </section>
+
+            <!-- 설명 -->
+            <section class="edit-section">
+                <h2>에피소드 설명</h2>
+                <textarea id="episode-notes" rows="6" placeholder="이 화에 대한 설명을 작성하세요..." disabled></textarea>
+            </section>
+
+            <!-- 주연 캐릭터 -->
+            <section class="edit-section">
+                <h2>주연 캐릭터</h2>
+                <div id="main-characters-grid" class="character-grid">
+                    <!-- 동적으로 캐릭터 카드 생성 -->
+                </div>
+            </section>
+
+            <!-- 조연 캐릭터 -->
+            <section class="edit-section">
+                <h2>조연 캐릭터</h2>
+                <div id="supporting-characters-grid" class="character-grid">
+                    <!-- 동적으로 캐릭터 카드 생성 -->
+                </div>
+            </section>
+
+            <!-- 저장 버튼 -->
+            <div class="save-button-container">
+                <button id="save-btn" class="save-btn" disabled>저장</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="episode-edit.js"></script>
+</body>
+</html>

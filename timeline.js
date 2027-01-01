@@ -307,118 +307,12 @@ function createEpisodeCell(type, num) {
         }
     }
     
-    cell.addEventListener('click', () => openEpisodeModal(type, num));
+    // 에피소드 편집 페이지로 이동
+    cell.addEventListener('click', () => {
+        window.location.href = `episode-edit.html?type=${type}&num=${num}`;
+    });
     
     return cell;
-}
-
-// ===== 에피소드 편집 모달 =====
-function openEpisodeModal(type, num) {
-    // 관리자 체크
-    if (!isAdmin) {
-        alert('에피소드 편집은 관리자만 가능합니다.');
-        return;
-    }
-    
-    currentEditingEpisode = { type, num };
-    
-    const modal = document.getElementById('episode-modal');
-    const title = document.getElementById('modal-title');
-    title.textContent = `${type === 'manga' ? '만화' : '애니'} ${num}화 편집`;
-    
-    // 기존 데이터 로드
-    const episodeData = episodes.find(ep => ep.type === type && ep.episode_num === num) || {};
-    
-    // 색상 옵션 채우기
-    const colorSelect = document.getElementById('episode-color');
-    colorSelect.innerHTML = '<option value="">없음</option>';
-    colors.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.name;
-        opt.textContent = c.name;
-        if (episodeData.color === c.name) opt.selected = true;
-        colorSelect.appendChild(opt);
-    });
-    
-    // 노트 채우기
-    document.getElementById('episode-notes').value = episodeData.notes || '';
-    
-    // 캐릭터 옵션 채우기
-    const mainSelect = document.getElementById('main-characters');
-    const suppSelect = document.getElementById('supporting-characters');
-    mainSelect.innerHTML = '';
-    suppSelect.innerHTML = '';
-    
-    characters.forEach(ch => {
-        const mainOpt = document.createElement('option');
-        mainOpt.value = ch.id;
-        mainOpt.textContent = ch.name_ko || ch.id;
-        mainSelect.appendChild(mainOpt);
-        
-        const suppOpt = document.createElement('option');
-        suppOpt.value = ch.id;
-        suppOpt.textContent = ch.name_ko || ch.id;
-        suppSelect.appendChild(suppOpt);
-    });
-    
-    // 기존 선택된 캐릭터 표시
-    if (episodeData.main_characters) {
-        Array.from(mainSelect.options).forEach(opt => {
-            if (episodeData.main_characters.includes(opt.value)) {
-                opt.selected = true;
-            }
-        });
-    }
-    if (episodeData.supporting_characters) {
-        Array.from(suppSelect.options).forEach(opt => {
-            if (episodeData.supporting_characters.includes(opt.value)) {
-                opt.selected = true;
-            }
-        });
-    }
-    
-    modal.classList.add('active');
-}
-
-function closeModal() {
-    document.getElementById('episode-modal').classList.remove('active');
-    currentEditingEpisode = null;
-}
-
-async function saveCurrentEpisode() {
-    if (!currentEditingEpisode) return;
-    
-    const color = document.getElementById('episode-color').value;
-    const notes = document.getElementById('episode-notes').value;
-    
-    const mainSelect = document.getElementById('main-characters');
-    const mainChars = Array.from(mainSelect.selectedOptions).map(opt => opt.value);
-    
-    const suppSelect = document.getElementById('supporting-characters');
-    const suppChars = Array.from(suppSelect.selectedOptions).map(opt => opt.value);
-    
-    const episodeData = {
-        type: currentEditingEpisode.type,
-        episode_num: currentEditingEpisode.num,
-        color,
-        notes,
-        main_characters: mainChars,
-        supporting_characters: suppChars
-    };
-    
-    const success = await saveEpisode(episodeData);
-    if (success) {
-        closeModal();
-        // 그리드 다시 렌더링
-        if (currentEditingEpisode.type === 'manga') {
-            renderMangaGrid();
-        } else {
-            renderAnimeGrid();
-        }
-        alert('저장되었습니다!');
-    } else {
-        alert('저장 실패');
-    }
 }
 
 // ===== 색상 목록 렌더링 =====
@@ -514,17 +408,6 @@ function initEventListeners() {
             alert('색상 추가 실패');
         }
     });
-    
-    // 모달 닫기
-    document.querySelector('.modal-close').addEventListener('click', closeModal);
-    document.getElementById('episode-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'episode-modal') {
-            closeModal();
-        }
-    });
-    
-    // 에피소드 저장
-    document.getElementById('save-episode-btn').addEventListener('click', saveCurrentEpisode);
 }
 
 // ===== 유틸리티 =====
