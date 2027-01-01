@@ -71,6 +71,7 @@
             <div class="admin-tab" id="tab-btn-wiki" onclick="switchTab('wiki')">문서 관리</div>
             <div class="admin-tab" id="tab-btn-settings" onclick="switchTab('settings')">공지/소식 관리</div>
             <div class="admin-tab" id="tab-btn-order" onclick="switchTab('order')">순서 관리</div>
+            <div class="admin-tab" id="tab-btn-timeline" onclick="switchTab('timeline')">편목 관리</div>
         </div>
 
         <div id="tab-users" class="tab-panel active">
@@ -94,6 +95,33 @@
         <div id="tab-order" class="tab-panel">
             <div id="order-admin-content">
                 <!-- 순서 관리 UI -->
+            </div>
+        </div>
+
+        <div id="tab-timeline" class="tab-panel">
+            <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem;">편목 관리</h2>
+            <p style="color: #666; margin-bottom: 2rem;">타임라인에서 사용할 편목(상고편, 현대편 등)을 추가하거나 삭제할 수 있습니다.</p>
+            
+            <div style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">현재 편목 목록</h3>
+                <div id="timeline-colors-list" style="display: flex; flex-wrap: wrap; gap: 0.75rem; min-height: 100px; padding: 1rem; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px;">
+                    <div style="color: #999;">불러오는 중...</div>
+                </div>
+            </div>
+            
+            <div style="padding: 1.5rem; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">새 편목 추가</h3>
+                <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.75rem; align-items: end;">
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem;">편목 이름</label>
+                        <input type="text" id="new-color-name" placeholder="예: 현대편, 상고편, 동란" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 3px; font-size: 0.95rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem;">색상 코드</label>
+                        <input type="text" id="new-color-hex" placeholder="#bb897e" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 3px; font-size: 0.95rem;">
+                    </div>
+                    <button id="add-timeline-color-btn" class="admin-btn" style="padding: 0.75rem 1.5rem;">추가</button>
+                </div>
             </div>
         </div>
     </main>

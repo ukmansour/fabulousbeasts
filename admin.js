@@ -791,3 +791,114 @@ function showAdminStatus(elementId, message, type) {
         statusEl.style.display = 'none';
     }, 3000);
 }
+
+// ===== 편목 관리 =====
+let timelineColors = [];
+
+async function loadTimelineColors() {
+    try {
+        const res = await fetch('/api/timeline/colors');
+        if (res.ok) {
+            timelineColors = await res.json();
+            renderTimelineColorsList();
+        }
+    } catch (e) {
+        console.error('편목 로드 실패:', e);
+    }
+}
+
+function renderTimelineColorsList() {
+    const list = document.getElementById('timeline-colors-list');
+    if (!list) return;
+    
+    if (timelineColors.length === 0) {
+        list.innerHTML = '<div style="color: #999;">등록된 편목이 없습니다.</div>';
+        return;
+    }
+    
+    list.innerHTML = '';
+    timelineColors.forEach(color => {
+        const item = document.createElement('div');
+        item.style.cssText = 'display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; border: 1px solid #ddd; background: white; border-radius: 4px;';
+        item.innerHTML = `
+            <div style="width: 32px; height: 32px; background: ${color.hex}; border: 2px solid #ddd; border-radius: 3px;"></div>
+            <span style="font-weight: 600; font-size: 0.9rem; color: #495057;">${color.name}</span>
+            <button onclick="deleteTimelineColor('${color.name}')" style="padding: 0.3rem 0.6rem; background: #dc3545; color: white; border: none; cursor: pointer; font-size: 0.75rem; font-weight: 600; border-radius: 3px; margin-left: 0.5rem;">삭제</button>
+        `;
+        list.appendChild(item);
+    });
+}
+
+async function addTimelineColor() {
+    const name = document.getElementById('new-color-name').value.trim();
+    const hex = document.getElementById('new-color-hex').value.trim();
+    
+    if (!name) {
+        alert('편목 이름을 입력하세요.');
+        return;
+    }
+    
+    if (!hex) {
+        alert('색상 코드를 입력하세요. (예: #bb897e)');
+        return;
+    }
+    
+    if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        alert('올바른 색상 코드 형식이 아닙니다. #bb897e 형식으로 입력하세요.');
+        return;
+    }
+    
+    try {
+        const res = await fetch('/api/timeline/colors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, hex })
+        });
+        
+        if (res.ok) {
+            alert('편목이 추가되었습니다!');
+            document.getElementById('new-color-name').value = '';
+            document.getElementById('new-color-hex').value = '';
+            await loadTimelineColors();
+        } else {
+            alert('편목 추가 실패: ' + await res.text());
+        }
+    } catch (e) {
+        console.error('편목 추가 실패:', e);
+        alert('편목 추가 중 오류가 발생했습니다.');
+    }
+}
+
+window.deleteTimelineColor = async function(name) {
+    if (!confirm(`"${name}" 편목을 삭제하시겠습니까?`)) {
+        return;
+    }
+    
+    try {
+        const res = await fetch('/api/timeline/colors', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name })
+        });
+        
+        if (res.ok) {
+            alert('편목이 삭제되었습니다.');
+            await loadTimelineColors();
+        } else {
+            alert('편목 삭제 실패: ' + await res.text());
+        }
+    } catch (e) {
+        console.error('편목 삭제 실패:', e);
+        alert('편목 삭제 중 오류가 발생했습니다.');
+    }
+};
+
+// 탭 전환 이벤트에 편목 관리 추가
+window.addEventListener('adminTabSwitch', (e) => {
+    if (e.detail === 'timeline') {
+        loadTimelineColors();
+    }
+});
+
+// 추가 버튼 이벤트
+document.getElementById('add-timeline-color-btn')?.addEventListener('click', addTimelineColor);
