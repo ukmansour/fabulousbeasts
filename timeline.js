@@ -78,6 +78,7 @@ function updateAdminUI() {
     await loadColors();
     await loadCharacters();
     await loadEpisodes();
+    await loadTimelineDoc();
     renderMangaGrid();
     renderAnimeGrid();
     renderColorList();
@@ -692,11 +693,58 @@ function initEventListeners() {
         if (success) {
             document.getElementById('color-name').value = '';
             document.getElementById('color-value').value = '';
+            await loadColors();
             renderColorList();
+            renderArcLegend();
             alert('편목이 추가되었습니다!');
         } else {
             alert('색상 추가 실패');
         }
+    });
+    
+    // 문서 편집 버튼
+    const editDocBtn = document.getElementById('edit-doc-btn');
+    if (editDocBtn) {
+        editDocBtn.addEventListener('click', enterDocEditMode);
+    }
+    
+    // 문서 저장 버튼
+    const saveDocBtn = document.getElementById('save-doc-btn');
+    if (saveDocBtn) {
+        saveDocBtn.addEventListener('click', saveTimelineDoc);
+    }
+    
+    // 문서 취소 버튼
+    const cancelDocBtn = document.getElementById('cancel-doc-btn');
+    if (cancelDocBtn) {
+        cancelDocBtn.addEventListener('click', exitDocEditMode);
+    }
+    
+    // 툴바 버튼들
+    document.querySelectorAll('.doc-toolbar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const textarea = document.getElementById('timeline-doc-content');
+            const insert = btn.dataset.insert;
+            const wrap = btn.dataset.wrap;
+            
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            
+            if (wrap) {
+                // 양쪽 감싸기
+                const newText = textarea.value.substring(0, start) + wrap + selectedText + wrap + textarea.value.substring(end);
+                textarea.value = newText;
+                textarea.focus();
+                textarea.setSelectionRange(start + wrap.length, end + wrap.length);
+            } else if (insert) {
+                // 삽입
+                const newText = textarea.value.substring(0, start) + insert + textarea.value.substring(end);
+                textarea.value = newText;
+                textarea.focus();
+                textarea.setSelectionRange(start + insert.length, start + insert.length);
+            }
+        });
     });
 }
 
