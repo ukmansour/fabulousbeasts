@@ -316,12 +316,50 @@ function renderInfobox(data) {
                         return birthdayHtml;
                     })()}
                     ${data.customInfo && Array.isArray(data.customInfo) ? data.customInfo.map(field => `<tr><th style="background:#f4f4f4; padding:5px; border:1px solid #eee; text-align:left;">${field.key.replace(/</g, '&lt;')}</th><td style="padding:5px; border:1px solid #eee;">${applyInlineWithChapterLinks(field.value)}</td></tr>`).join('') : ''}
+                    <tr id="main-episodes-row" style="display:none;"><th style="background:#f4f4f4; padding:5px; border:1px solid #eee; text-align:left;">주요등장</th><td style="padding:5px; border:1px solid #eee;"><div id="main-episodes-content">로딩 중...</div></td></tr>
                 </table>
                 ${galleryHTML}
             </div>
             </div>
         </div>
     `;
+    
+    // 주요등장 에피소드 로드
+    loadMainEpisodes(charId);
+}
+
+// 캐릭터가 주연으로 등장한 에피소드 목록 로드
+async function loadMainEpisodes(characterId) {
+    try {
+        const res = await fetch(`/api/character-episodes?character_id=${encodeURIComponent(characterId)}&role=main`);
+        if (res.ok) {
+            const episodes = await res.json();
+            const row = document.getElementById('main-episodes-row');
+            const content = document.getElementById('main-episodes-content');
+            
+            if (episodes.length > 0) {
+                // 타입별로 그룹화
+                const manga = episodes.filter(ep => ep.type === 'manga').map(ep => ep.episode_num);
+                const anime = episodes.filter(ep => ep.type === 'anime').map(ep => ep.episode_num);
+                
+                let html = '';
+                if (manga.length > 0) {
+                    html += `<div style="margin-bottom: 4px;"><strong style="color: var(--primary-color);">만화:</strong> ${manga.join(', ')}화</div>`;
+                }
+                if (anime.length > 0) {
+                    html += `<div><strong style="color: var(--primary-color);">애니:</strong> ${anime.join(', ')}화</div>`;
+                }
+                
+                content.innerHTML = html;
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    } catch (e) {
+        console.error('주요등장 에피소드 로드 실패:', e);
+        document.getElementById('main-episodes-row').style.display = 'none';
+    }
 }
 
 function applyInline(text) {

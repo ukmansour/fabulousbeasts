@@ -25,6 +25,25 @@ if (input) {
 let currentUser = null;
 let userRole = 'member';
 let currentEpisodeNum = null;
+let episodesData = {}; // API에서 가져온 에피소드 데이터 저장
+
+// 에피소드 데이터 로드
+async function loadEpisodesData() {
+    try {
+        const res = await fetch('/api/timeline/episodes?type=anime');
+        if (res.ok) {
+            const episodes = await res.json();
+            episodes.forEach(ep => {
+                episodesData[ep.episode_num] = ep;
+            });
+        }
+    } catch (e) {
+        console.error('에피소드 데이터 로드 실패:', e);
+    }
+}
+
+// 초기화 시 에피소드 데이터 로드
+loadEpisodesData();
 
 onAuthStateChanged(auth, async (user) => {
     const info = document.getElementById('user-info');
@@ -109,18 +128,37 @@ function renderEpisodes(season, autoPlayFirst = false) {
         item.className = 'ep-item';
         // 첫 번째 에피소드 기본 선택 처리
         if (index === 0) item.classList.add('active');
-        item.innerHTML = `<span class="ep-num">${ep.num}화</span><span class="ep-title">${ep.title}</span>`;
+        
+        // API에서 가져온 커스텀 제목이 있으면 사용, 없으면 기본 제목
+        const episodeData = episodesData[ep.num];
+        let displayTitle;
+        if (episodeData && episodeData.title) {
+            displayTitle = episodeData.title;
+        } else {
+            const subTitle = KNOWN_TITLES[ep.num] || `에피소드 ${ep.num}`;
+            displayTitle = `제${ep.num}화: ${subTitle}`;
+        }
+        
+        item.innerHTML = `<span class="ep-num">${ep.num}화</span><span class="ep-title">${displayTitle}</span>`;
         item.onclick = () => {
             document.querySelectorAll('.ep-item').forEach(el => el.classList.remove('active'));
             item.classList.add('active');
-            playVideo(ep, true); // 클릭 시에는 재생
+            playVideo({ ...ep, title: displayTitle }, true); // 클릭 시에는 재생
         };
         epList.appendChild(item);
     });
 
     // 목록이 렌더링될 때 첫 번째 에피소드를 로드만 하고 재생은 하지 않음
     if (eps.length > 0) {
-        playVideo(eps[0], autoPlayFirst);
+        const firstEpData = episodesData[eps[0].num];
+        let firstTitle;
+        if (firstEpData && firstEpData.title) {
+            firstTitle = firstEpData.title;
+        } else {
+            const subTitle = KNOWN_TITLES[eps[0].num] || `에피소드 ${eps[0].num}`;
+            firstTitle = `제${eps[0].num}화: ${subTitle}`;
+        }
+        playVideo({ ...eps[0], title: firstTitle }, autoPlayFirst);
     }
 }
 

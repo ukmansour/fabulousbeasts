@@ -1309,18 +1309,61 @@ export async function onRequest(context) {
         }
     }
 
+    // GET /api/character-episodes - 특정 캐릭터가 등장한 에피소드 목록
+    if (request.method === "GET" && apiPath === "/character-episodes") {
+        try {
+            const url = new URL(request.url);
+            const characterId = url.searchParams.get('character_id');
+            const role = url.searchParams.get('role'); // 'main' 또는 'supporting'
+            
+            if (!characterId) {
+                return new Response(JSON.stringify({ error: "Missing character_id" }), { status: 400, headers: corsHeaders });
+            }
+            
+            let query = `
+                SELECT e.type, e.episode_num, e.title, ec.role
+                FROM episode_characters ec
+                JOIN timeline_episodes e ON ec.episode_id = e.id
+                WHERE ec.character_id = ?
+            `;
+            
+            if (role) {
+                query += ` AND ec.role = ?`;
+            }
+            
+            query += ` ORDER BY e.type, e.episode_num`;
+            
+            const stmt = env.DB.prepare(query);
+            const { results } = role ? await stmt.bind(characterId, role).all() : await stmt.bind(characterId).all();
+            
+            return new Response(JSON.stringify(results), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify([]), { headers: corsHeaders });
+        }
+    }
+
     // GET /api/timeline/episodes - 에피소드 목록 조회
     if (request.method === "GET" && apiPath === "/timeline/episodes") {
         try {
-            const { results } = await env.DB.prepare(`
+            const url = new URL(request.url);
+            const typeFilter = url.searchParams.get('type'); // 'manga' 또는 'anime' 필터
+            
+            let query = `
                 SELECT e.id, e.type, e.episode_num, e.title, e.color, e.notes,
                     GROUP_CONCAT(CASE WHEN ec.role = 'main' THEN ec.character_id END) as main_characters,
                     GROUP_CONCAT(CASE WHEN ec.role = 'supporting' THEN ec.character_id END) as supporting_characters
                 FROM timeline_episodes e
                 LEFT JOIN episode_characters ec ON e.id = ec.episode_id
-                GROUP BY e.id
-                ORDER BY e.type, e.episode_num
-            `).all();
+            `;
+            
+            if (typeFilter) {
+                query += ` WHERE e.type = ?`;
+            }
+            
+            query += ` GROUP BY e.id ORDER BY e.type, e.episode_num`;
+            
+            const stmt = env.DB.prepare(query);
+            const { results } = typeFilter ? await stmt.bind(typeFilter).all() : await stmt.all();
             
             // JSON 배열로 변환
             const episodes = results.map(ep => ({
