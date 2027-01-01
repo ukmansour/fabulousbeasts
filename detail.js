@@ -149,6 +149,9 @@ async function loadDetail() {
                     
                     // 즐겨찾기 버튼 추가
                     addFavoriteButtonToTitle(charId, nameToDisplay);
+                    
+                    // 만화 보기 버튼 추가
+                    addMangaViewButtonToTitle(data);
                 }
                 document.title = `${finalTitle} - 유수언`;
                 renderPage(data);
@@ -586,4 +589,103 @@ loadDetail();
 function addFavoriteButtonToTitle(charId, charName) {
     // 즐겨찾기 기능 비활성화됨
     return;
+}
+
+// 만화 문서에 "만화 보기" 버튼 추가
+function addMangaViewButtonToTitle(data) {
+    // custom_info에서 '주요 등장화' 정보 확인
+    let chapterNumbers = [];
+    
+    if (data.custom_info) {
+        try {
+            const customInfo = typeof data.custom_info === 'string' 
+                ? JSON.parse(data.custom_info) 
+                : data.custom_info;
+            
+            const appearanceItem = customInfo.find(item => item.key === '주요 등장화');
+            if (appearanceItem && appearanceItem.value) {
+                // "1, 5, 10, 21" 형식에서 숫자 추출
+                const numbers = appearanceItem.value.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+                if (numbers.length > 0) {
+                    chapterNumbers = numbers;
+                }
+            }
+        } catch (e) {
+            console.error('주요 등장화 파싱 오류:', e);
+        }
+    }
+    
+    // 버튼이 들어갈 영역 확인
+    const titleElement = document.getElementById('display-name');
+    if (!titleElement || chapterNumbers.length === 0) return;
+    
+    // 기존 만화 버튼 제거 (중복 방지)
+    const existingBtn = document.getElementById('manga-view-buttons');
+    if (existingBtn) existingBtn.remove();
+    
+    // 버튼 컨테이너 생성
+    const btnContainer = document.createElement('div');
+    btnContainer.id = 'manga-view-buttons';
+    btnContainer.style.cssText = 'display:inline-block; margin-left:15px; vertical-align:middle;';
+    
+    // 첫 번째 화로 이동하는 버튼 생성
+    const firstChapter = Math.min(...chapterNumbers);
+    const mangaBtn = document.createElement('a');
+    mangaBtn.href = `manga.html?chapter=${firstChapter}`;
+    mangaBtn.textContent = `📖 만화 ${firstChapter}화 보기`;
+    mangaBtn.style.cssText = `
+        display:inline-block;
+        padding:6px 12px;
+        background:#e74636;
+        color:white;
+        border-radius:4px;
+        text-decoration:none;
+        font-size:0.85rem;
+        font-weight:700;
+        transition:background 0.2s;
+        box-shadow:0 2px 5px rgba(231, 70, 54, 0.3);
+    `;
+    mangaBtn.onmouseover = () => mangaBtn.style.background = '#c93a2d';
+    mangaBtn.onmouseout = () => mangaBtn.style.background = '#e74636';
+    
+    btnContainer.appendChild(mangaBtn);
+    
+    // 여러 화가 있으면 드롭다운 추가
+    if (chapterNumbers.length > 1) {
+        const dropdown = document.createElement('select');
+        dropdown.style.cssText = `
+            margin-left:8px;
+            padding:6px 10px;
+            border:1px solid #e74636;
+            border-radius:4px;
+            color:#e74636;
+            font-size:0.85rem;
+            font-weight:600;
+            cursor:pointer;
+            background:white;
+        `;
+        
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = '다른 화 선택';
+        dropdown.appendChild(defaultOption);
+        
+        chapterNumbers.sort((a, b) => a - b).forEach(num => {
+            const option = document.createElement('option');
+            option.value = num;
+            option.textContent = `${num}화`;
+            dropdown.appendChild(option);
+        });
+        
+        dropdown.onchange = (e) => {
+            if (e.target.value) {
+                window.location.href = `manga.html?chapter=${e.target.value}`;
+            }
+        };
+        
+        btnContainer.appendChild(dropdown);
+    }
+    
+    // 제목 옆에 버튼 삽입
+    titleElement.parentElement.insertBefore(btnContainer, titleElement.nextSibling);
 }
