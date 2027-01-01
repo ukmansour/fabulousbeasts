@@ -5,9 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>유수언 세계관 보기</title>
     <link rel="stylesheet" href="timeline-style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="timeline-container">
+    <!-- 헤더 추가 -->
+    <header class="site-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <img src="https://static.wikitide.net/youshouyanwiki/thumb/a/a0/YouShouTransparent2.png/450px-YouShouTransparent2.png" alt="Logo">
+                <span>유수언</span>
+            </a>
+            <div style="flex: 1;"></div>
+            <nav class="top-nav">
+                <a href="index.html" class="nav-link">홈</a>
+                <span id="user-info" style="display:flex;align-items:center;gap:0.5rem;margin-left:0.5rem;white-space:nowrap;"></span>
+            </nav>
+        </div>
+    </header>
+
+    <div class="timeline-container" style="margin-top: 1rem;">
         <h1 class="timeline-title">유수언 세계관 보기</h1>
         
         <!-- 격자 줌 컨트롤 -->
@@ -34,9 +50,9 @@
             </div>
         </section>
 
-        <!-- 색상 팔레트 관리 -->
-        <section class="timeline-section">
-            <h2 class="section-title">색상 관리</h2>
+        <!-- 색상 팔레트 관리 (관리자만) -->
+        <section class="timeline-section" id="color-management-section" style="display: none;">
+            <h2 class="section-title">색상 관리 (관리자 전용)</h2>
             <div class="color-palette">
                 <div id="color-list"></div>
                 <div class="color-add-form">
@@ -47,8 +63,8 @@
             </div>
         </section>
 
-        <!-- 텍스트 콘텐츠 편집 영역 -->
-        <section class="timeline-section">
+        <!-- 텍스트 콘텐츠 편집 영역 (관리자만) -->
+        <section class="timeline-section" id="content-edit-section" style="display: none;">
             <h2 class="section-title">세계관 설명</h2>
             <div class="content-editor">
                 <textarea id="timeline-content" placeholder="여기에 세계관 설명을 작성하세요..."></textarea>

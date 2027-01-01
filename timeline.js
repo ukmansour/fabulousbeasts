@@ -1,9 +1,77 @@
+// Firebase 인증 추가
+import { auth } from './firebase-config.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
 // ===== 전역 상태 =====
 let currentCols = 10;
 let colors = [];
 let episodes = [];
 let characters = [];
 let currentEditingEpisode = null;
+let currentUser = null;
+let isAdmin = false;
+
+// ===== 권한 확인 =====
+onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    isAdmin = false;
+    
+    const userInfo = document.getElementById('user-info');
+    
+    if (user) {
+        // 마스터 관리자 체크
+        if (user.email === "hodu@youshouyan.wiki") {
+            isAdmin = true;
+        } else {
+            // D1에서 권한 확인
+            try {
+                const res = await fetch(`/api/user/${user.uid}`);
+                if (res.ok) {
+                    const userData = await res.json();
+                    if (userData.role === 'admin') {
+                        isAdmin = true;
+                    }
+                }
+            } catch (e) {
+                console.error('권한 확인 실패:', e);
+            }
+        }
+        
+        if (userInfo) {
+            userInfo.innerHTML = `
+                ${isAdmin ? '<span style="color:white; font-size:12px; background:red; padding:2px 8px; border-radius:3px; margin-right:8px;">관리자</span>' : ''}
+                <span style="color:white; font-size:12px;">${user.displayName || user.email.split('@')[0]}님</span>
+                <a href="#" id="logout-btn" style="color:white; font-size:12px; margin-left:10px; text-decoration:none;">로그아웃</a>
+            `;
+            document.getElementById('logout-btn').onclick = (e) => {
+                e.preventDefault();
+                if (confirm("로그아웃하시겠습니까?")) {
+                    auth.signOut().then(() => location.reload());
+                }
+            };
+        }
+    } else {
+        if (userInfo) {
+            userInfo.innerHTML = '<a href="auth.html" style="color:white; text-decoration:none; font-size:12px;">로그인</a>';
+        }
+    }
+    
+    // 관리자 전용 섹션 표시
+    updateAdminSections();
+});
+
+function updateAdminSections() {
+    const colorSection = document.getElementById('color-management-section');
+    const contentSection = document.getElementById('content-edit-section');
+    
+    if (isAdmin) {
+        if (colorSection) colorSection.style.display = 'block';
+        if (contentSection) contentSection.style.display = 'block';
+    } else {
+        if (colorSection) colorSection.style.display = 'none';
+        if (contentSection) contentSection.style.display = 'none';
+    }
+}
 
 // ===== 초기화 =====
 (async () => {
@@ -226,6 +294,12 @@ function createEpisodeCell(type, num) {
 
 // ===== 에피소드 편집 모달 =====
 function openEpisodeModal(type, num) {
+    // 관리자 체크
+    if (!isAdmin) {
+        alert('에피소드 편집은 관리자만 가능합니다.');
+        return;
+    }
+    
     currentEditingEpisode = { type, num };
     
     const modal = document.getElementById('episode-modal');
@@ -346,6 +420,11 @@ function renderColorList() {
     // 삭제 버튼 이벤트
     list.querySelectorAll('.color-delete').forEach(btn => {
         btn.addEventListener('click', async () => {
+            if (!isAdmin) {
+                alert('색상 삭제는 관리자만 가능합니다.');
+                return;
+            }
+            
             const name = btn.dataset.name;
             if (confirm(`"${name}" 색상을 삭제하시겠습니까?`)) {
                 await deleteColor(name);
@@ -392,6 +471,11 @@ function initEventListeners() {
     
     // 색상 추가
     document.getElementById('add-color-btn').addEventListener('click', async () => {
+        if (!isAdmin) {
+            alert('색상 추가는 관리자만 가능합니다.');
+            return;
+        }
+        
         const name = document.getElementById('color-name').value.trim();
         const hex = document.getElementById('color-value').value;
         
@@ -413,6 +497,11 @@ function initEventListeners() {
     
     // 콘텐츠 저장
     document.getElementById('save-content-btn').addEventListener('click', async () => {
+        if (!isAdmin) {
+            alert('세계관 설명 편집은 관리자만 가능합니다.');
+            return;
+        }
+        
         const content = document.getElementById('timeline-content').value;
         const success = await saveTimelineContent(content);
         if (success) {
