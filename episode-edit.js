@@ -10,6 +10,8 @@ let currentUser = null;
 let isAdmin = false;
 let colors = [];
 let characters = [];
+let currentEpisodeData = null;
+let isEditMode = false;
 
 // 권한 확인
 onAuthStateChanged(auth, async (user) => {
@@ -50,17 +52,15 @@ onAuthStateChanged(auth, async (user) => {
                 }
             };
         }
+        
+        // 편집 버튼 표시
+        if (isAdmin) {
+            document.getElementById('edit-mode-btn').style.display = 'block';
+        }
     } else {
         if (userInfo) {
             userInfo.innerHTML = '<a href="auth.html" class="nav-link" style="color:white; text-decoration:none; font-size:12px;">로그인</a>';
         }
-    }
-    
-    // 편집 권한 없으면 경고
-    if (!isAdmin && !currentUser) {
-        alert('에피소드 편집은 관리자만 가능합니다. 로그인 후 이용해주세요.');
-    } else if (!isAdmin) {
-        alert('에피소드 편집은 관리자만 가능합니다.');
     }
 });
 
@@ -68,8 +68,8 @@ onAuthStateChanged(auth, async (user) => {
 (async () => {
     // 제목 설정
     const typeText = episodeType === 'manga' ? '만화' : '애니';
-    document.getElementById('episode-title').textContent = `${typeText} ${episodeNum}화 편집`;
-    document.title = `${typeText} ${episodeNum}화 편집 - 유수언`;
+    document.getElementById('episode-title').textContent = `${typeText} ${episodeNum}화`;
+    document.title = `${typeText} ${episodeNum}화 - 유수언`;
     
     // 데이터 로드
     await loadColors();
@@ -85,8 +85,15 @@ onAuthStateChanged(auth, async (user) => {
     // Toolbar 이벤트
     initToolbar();
     
+    // 모드 전환 이벤트
+    document.getElementById('edit-mode-btn').addEventListener('click', enterEditMode);
+    document.getElementById('cancel-edit-btn').addEventListener('click', exitEditMode);
+    
     // 저장 버튼 이벤트
     document.getElementById('edit-form').addEventListener('submit', saveEpisode);
+    
+    // 초기 뷰 모드 렌더링
+    renderViewMode();
 })();
 
 // Toolbar 초기화
@@ -153,40 +160,159 @@ async function loadEpisodeData() {
             const episodes = await res.json();
             const episode = episodes.find(ep => ep.type === episodeType && ep.episode_num === episodeNum);
             
-            if (episode) {
-                // 색상
-                if (episode.color) {
-                    document.getElementById('episode-color').value = episode.color;
-                }
-                
-                // 노트 (본문 내용)
-                if (episode.notes) {
-                    document.getElementById('episode-content').value = episode.notes;
-                }
-                
-                // 캐릭터
-                if (episode.main_characters) {
-                    const mainSelect = document.getElementById('main-characters');
-                    Array.from(mainSelect.options).forEach(opt => {
-                        if (episode.main_characters.includes(opt.value)) {
-                            opt.selected = true;
-                        }
-                    });
-                }
-                
-                if (episode.supporting_characters) {
-                    const suppSelect = document.getElementById('supporting-characters');
-                    Array.from(suppSelect.options).forEach(opt => {
-                        if (episode.supporting_characters.includes(opt.value)) {
-                            opt.selected = true;
-                        }
-                    });
-                }
-            }
+            currentEpisodeData = episode || {
+                type: episodeType,
+                episode_num: episodeNum,
+                color: null,
+                notes: null,
+                main_characters: [],
+                supporting_characters: []
+            };
         }
     } catch (e) {
         console.error('에피소드 데이터 로드 실패:', e);
+        currentEpisodeData = {
+            type: episodeType,
+            episode_num: episodeNum,
+            color: null,
+            notes: null,
+            main_characters: [],
+            supporting_characters: []
+        };
     }
+}
+
+// 읽기 모드 렌더링
+function renderViewMode() {
+    // 내용
+    const contentView = document.getElementById('episode-content-view');
+    if (currentEpisodeData.notes) {
+        contentView.innerHTML = renderMarkdown(currentEpisodeData.notes);
+    } else {
+        contentView.innerHTML = '<p style="color: #999;">내용이 없습니다.</p>';
+    }
+    
+    // 색상
+    const colorView = document.getElementById('episode-color-view');
+    if (currentEpisodeData.color) {
+        const color = colors.find(c => c.name === currentEpisodeData.color);
+        if (color) {
+            colorView.innerHTML = `<div style="display: flex; align-items: center; gap: 0.5rem;"><div style="width: 20px; height: 20px; background: ${color.hex}; border: 1px solid #ddd; border-radius: 3px;"></div><span>${color.name}</span></div>`;
+        } else {
+            colorView.textContent = currentEpisodeData.color;
+        }
+    } else {
+        colorView.textContent = '없음';
+    }
+    
+    // 주연 캐릭터
+    const mainView = document.getElementById('main-characters-view');
+    if (currentEpisodeData.main_characters && currentEpisodeData.main_characters.length > 0) {
+        const names = currentEpisodeData.main_characters.map(id => {
+            const char = characters.find(c => c.id === id);
+            return char ? (char.name_ko || id) : id;
+        });
+        mainView.textContent = names.join(', ');
+    } else {
+        mainView.textContent = '없음';
+    }
+    
+    // 조연 캐릭터
+    const suppView = document.getElementById('supporting-characters-view');
+    if (currentEpisodeData.supporting_characters && currentEpisodeData.supporting_characters.length > 0) {
+        const names = currentEpisodeData.supporting_characters.map(id => {
+            const char = characters.find(c => c.id === id);
+            return char ? (char.name_ko || id) : id;
+        });
+        suppView.textContent = names.join(', ');
+    } else {
+        suppView.textContent = '없음';
+    }
+}
+
+// Markdown 렌더링
+function renderMarkdown(markdown) {
+    let html = markdown;
+    
+    // 제목
+    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    
+    // 굵게/기울임
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    
+    // 링크
+    html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank">$1</a>');
+    
+    // 이미지
+    html = html.replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" style="max-width: 100%; height: auto;">');
+    
+    // 목록
+    html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+    
+    // 구분선
+    html = html.replace(/^---$/gm, '<hr>');
+    
+    // 줄바꿈
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = '<p>' + html + '</p>';
+    
+    return html;
+}
+
+// 편집 모드 진입
+function enterEditMode() {
+    if (!isAdmin) {
+        alert('편집 권한이 없습니다.');
+        return;
+    }
+    
+    isEditMode = true;
+    
+    // 모드 전환
+    document.getElementById('view-mode').style.display = 'none';
+    document.getElementById('edit-form').style.display = 'block';
+    document.getElementById('edit-mode-btn').style.display = 'none';
+    
+    // 편집 폼에 데이터 채우기
+    document.getElementById('episode-content').value = currentEpisodeData.notes || '';
+    
+    if (currentEpisodeData.color) {
+        document.getElementById('episode-color').value = currentEpisodeData.color;
+    }
+    
+    // 캐릭터 선택
+    if (currentEpisodeData.main_characters) {
+        const mainSelect = document.getElementById('main-characters');
+        Array.from(mainSelect.options).forEach(opt => {
+            opt.selected = currentEpisodeData.main_characters.includes(opt.value);
+        });
+    }
+    
+    if (currentEpisodeData.supporting_characters) {
+        const suppSelect = document.getElementById('supporting-characters');
+        Array.from(suppSelect.options).forEach(opt => {
+            opt.selected = currentEpisodeData.supporting_characters.includes(opt.value);
+        });
+    }
+}
+
+// 편집 모드 종료
+function exitEditMode() {
+    isEditMode = false;
+    
+    // 모드 전환
+    document.getElementById('view-mode').style.display = 'block';
+    document.getElementById('edit-form').style.display = 'none';
+    if (isAdmin) {
+        document.getElementById('edit-mode-btn').style.display = 'block';
+    }
+    
+    // 뷰 모드 다시 렌더링
+    renderViewMode();
 }
 
 // 색상 옵션 렌더링
@@ -256,9 +382,8 @@ async function saveEpisode(e) {
         
         if (res.ok) {
             alert('저장되었습니다!');
-            setTimeout(() => {
-                window.location.href = 'timeline.html';
-            }, 500);
+            currentEpisodeData = data;
+            exitEditMode();
         } else {
             alert('저장 실패');
         }

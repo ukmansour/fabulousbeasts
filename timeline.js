@@ -339,20 +339,14 @@ function createEpisodeCell(type, num) {
         }
     }
     
-    // 셀 클릭: 색상 변경 또는 에피소드 페이지로 이동
+    // 셀 클릭: 에피소드 페이지 또는 색상 변경
     cell.addEventListener('click', (e) => {
-        if (!isAdmin) {
-            // 일반 사용자: 에피소드 페이지로 이동
-            window.location.href = `episode-edit.html?type=${type}&num=${num}`;
+        if (isAdmin && e.shiftKey) {
+            // 관리자 + Shift: 색상 변경
+            openColorPicker(type, num, cell);
         } else {
-            // 관리자: 색상 변경 프롬프트
-            if (e.shiftKey) {
-                // Shift+클릭: 에피소드 페이지로 이동
-                window.location.href = `episode-edit.html?type=${type}&num=${num}`;
-            } else {
-                // 일반 클릭: 색상 변경
-                openColorPicker(type, num, cell);
-            }
+            // 일반 클릭: 에피소드 페이지로 이동
+            window.location.href = `episode-edit.html?type=${type}&num=${num}`;
         }
     });
     
@@ -367,7 +361,7 @@ async function openColorPicker(type, num, cellElement) {
     const currentEpisode = episodes.find(ep => ep.type === type && ep.episode_num === num);
     const currentColor = currentEpisode?.color || '없음';
     
-    const message = `${type === 'manga' ? '만화' : '애니'} ${num}화의 색상을 선택하세요:\n\n${colorNames.map((name, i) => `${i}. ${name}`).join('\n')}\n\n(Shift+클릭으로 상세 편집 가능)`;
+    const message = `${type === 'manga' ? '만화' : '애니'} ${num}화의 색상을 선택하세요:\n\n${colorNames.map((name, i) => `${i}. ${name}`).join('\n')}\n\n(일반 클릭으로 상세 페이지 이동 가능)`;
     const input = prompt(message, currentColor);
     
     if (input === null) return; // 취소
