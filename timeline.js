@@ -587,19 +587,29 @@ function initEventListeners() {
         }
         
         const name = document.getElementById('color-name').value.trim();
-        const hex = document.getElementById('color-value').value;
+        const hex = document.getElementById('color-value').value.trim();
         
         if (!name) {
             alert('편목 이름을 입력하세요.');
             return;
         }
         
+        if (!hex) {
+            alert('색상 코드를 입력하세요. (예: #bb897e)');
+            return;
+        }
+        
+        if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+            alert('올바른 색상 코드 형식이 아닙니다. #bb897e 형식으로 입력하세요.');
+            return;
+        }
+        
         const success = await saveColor(name, hex);
         if (success) {
             document.getElementById('color-name').value = '';
-            document.getElementById('color-value').value = '#ff69b4';
+            document.getElementById('color-value').value = '';
             renderColorList();
-            alert('색상이 추가되었습니다!');
+            alert('편목이 추가되었습니다!');
         } else {
             alert('색상 추가 실패');
         }
