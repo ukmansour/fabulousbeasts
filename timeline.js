@@ -61,12 +61,12 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 function updateAdminUI() {
-    const colorAddForm = document.getElementById('color-add-form');
+    const colorManagement = document.getElementById('color-management');
     
     if (isAdmin) {
-        if (colorAddForm) colorAddForm.style.display = 'flex';
+        if (colorManagement) colorManagement.style.display = 'block';
     } else {
-        if (colorAddForm) colorAddForm.style.display = 'none';
+        if (colorManagement) colorManagement.style.display = 'none';
     }
 }
 

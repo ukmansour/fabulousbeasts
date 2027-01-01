@@ -358,3 +358,38 @@ body {
 #save-episode-btn:hover {
     background: #0088cc;
 }
+
+/* 색상 관리 */
+.color-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    background: white;
+}
+
+.color-preview {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #ddd;
+}
+
+.color-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.color-delete {
+    padding: 0.25rem 0.5rem;
+    background: #dc3545;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.color-delete:hover {
+    background: #c82333;
+}
