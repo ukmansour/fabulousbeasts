@@ -536,7 +536,7 @@ function renderColorList() {
             }
             
             const name = btn.dataset.name;
-            if (confirm(`"${name}" 색상을 삭제하시겠습니까?`)) {
+            if (confirm(`"${name}" 편목을 삭제하시겠습니까?`)) {
                 await deleteColor(name);
                 renderColorList();
                 renderMangaGrid();
@@ -590,7 +590,7 @@ function initEventListeners() {
         const hex = document.getElementById('color-value').value;
         
         if (!name) {
-            alert('색 이름을 입력하세요.');
+            alert('편목 이름을 입력하세요.');
             return;
         }
         
