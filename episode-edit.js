@@ -211,8 +211,8 @@ function renderViewMode() {
     const typeText = episodeType === 'manga' ? '만화' : '애니';
     const titleEl = document.getElementById('episode-title');
     if (currentEpisodeData.title) {
-        titleEl.textContent = currentEpisodeData.title;
-        document.title = `${currentEpisodeData.title} - 유수언`;
+        titleEl.textContent = `제${episodeNum}화: ${currentEpisodeData.title}`;
+        document.title = `제${episodeNum}화: ${currentEpisodeData.title} - 유수언`;
     } else {
         titleEl.textContent = `${typeText} ${episodeNum}화`;
         document.title = `${typeText} ${episodeNum}화 - 유수언`;

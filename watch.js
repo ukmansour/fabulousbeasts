@@ -133,7 +133,7 @@ function renderEpisodes(season, autoPlayFirst = false) {
         const episodeData = episodesData[ep.num];
         let displayTitle;
         if (episodeData && episodeData.title) {
-            displayTitle = episodeData.title;
+            displayTitle = `제${ep.num}화: ${episodeData.title}`;
         } else {
             const subTitle = KNOWN_TITLES[ep.num] || `에피소드 ${ep.num}`;
             displayTitle = `제${ep.num}화: ${subTitle}`;
@@ -153,7 +153,7 @@ function renderEpisodes(season, autoPlayFirst = false) {
         const firstEpData = episodesData[eps[0].num];
         let firstTitle;
         if (firstEpData && firstEpData.title) {
-            firstTitle = firstEpData.title;
+            firstTitle = `제${eps[0].num}화: ${firstEpData.title}`;
         } else {
             const subTitle = KNOWN_TITLES[eps[0].num] || `에피소드 ${eps[0].num}`;
             firstTitle = `제${eps[0].num}화: ${subTitle}`;
