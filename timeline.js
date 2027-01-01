@@ -81,6 +81,7 @@ function updateAdminUI() {
     renderMangaGrid();
     renderAnimeGrid();
     renderColorList();
+    renderArcLegend();
     initEventListeners();
 })();
 
@@ -519,13 +520,16 @@ function renderColorList() {
     const list = document.getElementById('color-list');
     list.innerHTML = '';
     
-    colors.forEach(c => {
+    colors.forEach((c, index) => {
         const item = document.createElement('div');
         item.className = 'color-item';
+        item.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; border: 1px solid #ddd; background: white; border-radius: 4px;';
         item.innerHTML = `
             <div class="color-preview" style="background: ${c.hex};"></div>
-            <span class="color-name">${c.name}</span>
-            <button class="color-delete" data-name="${c.name}">삭제</button>
+            <span class="color-name" style="flex: 1;">${c.name}</span>
+            <button class="color-move-up" data-index="${index}" style="padding: 0.2rem 0.5rem; background: #6c757d; color: white; border: none; cursor: pointer; font-size: 0.75rem; border-radius: 3px;" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button class="color-move-down" data-index="${index}" style="padding: 0.2rem 0.5rem; background: #6c757d; color: white; border: none; cursor: pointer; font-size: 0.75rem; border-radius: 3px;" ${index === colors.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="color-delete" data-name="${c.name}" style="padding: 0.3rem 0.6rem; background: #dc3545; color: white; border: none; cursor: pointer; font-size: 0.75rem; font-weight: 600; border-radius: 3px;">삭제</button>
         `;
         list.appendChild(item);
     });
@@ -541,15 +545,92 @@ function renderColorList() {
             const name = btn.dataset.name;
             if (confirm(`"${name}" 편목을 삭제하시겠습니까?`)) {
                 await deleteColor(name);
+                await loadColors();
                 renderColorList();
+                renderArcLegend();
                 renderMangaGrid();
                 renderAnimeGrid();
             }
         });
     });
     
+    // 위로 이동 버튼
+    list.querySelectorAll('.color-move-up').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const index = parseInt(btn.dataset.index);
+            await moveColor(index, -1);
+        });
+    });
+    
+    // 아래로 이동 버튼
+    list.querySelectorAll('.color-move-down').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const index = parseInt(btn.dataset.index);
+            await moveColor(index, 1);
+        });
+    });
+    
     // 모달 색상 옵션도 업데이트
     updateModalColorOptions();
+}
+
+// 편목 순서 변경
+async function moveColor(index, direction) {
+    if (!isAdmin) {
+        alert('순서 변경은 관리자만 가능합니다.');
+        return;
+    }
+    
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= colors.length) return;
+    
+    // 순서 변경
+    const temp = colors[index];
+    colors[index] = colors[newIndex];
+    colors[newIndex] = temp;
+    
+    // DB 업데이트 (모든 색상의 order_index 업데이트)
+    try {
+        for (let i = 0; i < colors.length; i++) {
+            await fetch('/api/timeline/colors/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: colors[i].name, order_index: i })
+            });
+        }
+        
+        await loadColors();
+        renderColorList();
+        renderArcLegend();
+        renderMangaGrid();
+        renderAnimeGrid();
+    } catch (e) {
+        console.error('순서 변경 실패:', e);
+        alert('순서 변경에 실패했습니다.');
+    }
+}
+
+// 편목 범례 렌더링
+function renderArcLegend() {
+    const legend = document.getElementById('arc-legend');
+    if (!legend) return;
+    
+    legend.innerHTML = '';
+    
+    if (colors.length === 0) {
+        legend.innerHTML = '<p style="color: #999; font-size: 0.9rem;">등록된 편목이 없습니다.</p>';
+        return;
+    }
+    
+    colors.forEach(c => {
+        const item = document.createElement('div');
+        item.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 20px; background: white; border: 2px solid #ddd;';
+        item.innerHTML = `
+            <div style="width: 20px; height: 20px; border-radius: 50%; background: ${c.hex}; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></div>
+            <span style="font-weight: 600; font-size: 0.9rem; color: #495057;">${c.name}</span>
+        `;
+        legend.appendChild(item);
+    });
 }
 
 function updateModalColorOptions() {

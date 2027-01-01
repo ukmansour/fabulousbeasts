@@ -1276,7 +1276,14 @@ export async function onRequest(context) {
     // GET /api/timeline/colors - 색상 목록 조회
     if (request.method === "GET" && apiPath === "/timeline/colors") {
         try {
-            const { results } = await env.DB.prepare("SELECT name, hex FROM timeline_colors ORDER BY created_at").all();
+            // order_index 컬럼이 없으면 추가
+            try {
+                await env.DB.prepare("ALTER TABLE timeline_colors ADD COLUMN order_index INTEGER DEFAULT 0").run();
+            } catch (e) {
+                // 이미 존재하면 무시
+            }
+            
+            const { results } = await env.DB.prepare("SELECT name, hex, order_index FROM timeline_colors ORDER BY order_index, created_at").all();
             return new Response(JSON.stringify(results), { headers: corsHeaders });
         } catch (err) {
             return new Response(JSON.stringify([]), { headers: corsHeaders });
@@ -1291,7 +1298,26 @@ export async function onRequest(context) {
                 return new Response(JSON.stringify({ error: "Missing name or hex" }), { status: 400, headers: corsHeaders });
             }
             
-            await env.DB.prepare("INSERT OR REPLACE INTO timeline_colors (name, hex) VALUES (?, ?)").bind(name, hex).run();
+            // 마지막 order_index 가져오기
+            const lastOrder = await env.DB.prepare("SELECT MAX(order_index) as max_order FROM timeline_colors").first();
+            const newOrder = (lastOrder?.max_order || 0) + 1;
+            
+            await env.DB.prepare("INSERT OR REPLACE INTO timeline_colors (name, hex, order_index) VALUES (?, ?, ?)").bind(name, hex, newOrder).run();
+            return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
+        }
+    }
+    
+    // POST /api/timeline/colors/order - 색상 순서 변경
+    if (request.method === "POST" && apiPath === "/timeline/colors/order") {
+        try {
+            const { name, order_index } = await request.json();
+            if (!name || order_index === undefined) {
+                return new Response(JSON.stringify({ error: "Missing name or order_index" }), { status: 400, headers: corsHeaders });
+            }
+            
+            await env.DB.prepare("UPDATE timeline_colors SET order_index = ? WHERE name = ?").bind(order_index, name).run();
             return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
         } catch (err) {
             return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });

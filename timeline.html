@@ -26,6 +26,14 @@
     <div class="timeline-container" style="margin-top: 1rem;">
         <h1 class="timeline-title">유수언 세계관 보기</h1>
         
+        <!-- 편목 범례 -->
+        <section class="timeline-section" style="margin-bottom: 1.5rem;">
+            <h2 class="section-title">편목 (아크)</h2>
+            <div id="arc-legend" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                <!-- 동적 생성 -->
+            </div>
+        </section>
+        
         <!-- 격자 줌 컨트롤 -->
         <div class="zoom-controls">
             <label>화면 크기:</label>
@@ -53,7 +61,8 @@
         <!-- 편목 관리 (관리자 전용) -->
         <section class="timeline-section" id="color-management" style="display: none; margin-top: 2rem;">
             <h2 class="section-title">편목 관리</h2>
-            <div id="color-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <p style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">↑↓ 버튼으로 순서를 변경할 수 있습니다.</p>
+            <div id="color-list" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
                 <!-- 동적 생성 -->
             </div>
             <div style="display: flex; gap: 0.5rem; align-items: center;">
