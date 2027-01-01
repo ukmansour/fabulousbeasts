@@ -1309,6 +1309,38 @@ export async function onRequest(context) {
         }
     }
 
+    // GET /api/migrate-content - timeline_content를 timeline_episodes.notes로 마이그레이션
+    if (request.method === "GET" && apiPath === "/migrate-content") {
+        try {
+            // timeline_content 테이블 존재 확인
+            const { results: contentData } = await env.DB.prepare(`
+                SELECT type, episode_num, content FROM timeline_content
+            `).all();
+            
+            let migratedCount = 0;
+            for (const row of contentData) {
+                // timeline_episodes에 notes 업데이트
+                await env.DB.prepare(`
+                    UPDATE timeline_episodes 
+                    SET notes = ? 
+                    WHERE type = ? AND episode_num = ?
+                `).bind(row.content, row.type, row.episode_num).run();
+                migratedCount++;
+            }
+            
+            return new Response(JSON.stringify({ 
+                success: true, 
+                migrated: migratedCount,
+                message: `${migratedCount}개의 에피소드 내용을 마이그레이션했습니다.`
+            }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ 
+                error: err.message,
+                hint: "timeline_content 테이블이 없거나 데이터가 없을 수 있습니다."
+            }), { status: 500, headers: corsHeaders });
+        }
+    }
+
     // GET /api/character-episodes - 특정 캐릭터가 등장한 에피소드 목록
     if (request.method === "GET" && apiPath === "/character-episodes") {
         try {
