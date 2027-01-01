@@ -49,3 +49,48 @@ CREATE TABLE IF NOT EXISTS site_settings (
 -- 기본값 삽입 (중복 방지)
 INSERT OR IGNORE INTO site_settings (key, value) VALUES ('notice', '- 유수언 위키 리뉴얼 오픈!\n- 2026.04.30 베타 버전 출시');
 INSERT OR IGNORE INTO site_settings (key, value) VALUES ('news', '- 신규 캐릭터 추가 준비 중\n- 시스템 최적화 완료');
+
+-- ===== 타임라인 시스템 테이블 =====
+
+-- 색상 팔레트 테이블
+CREATE TABLE IF NOT EXISTS timeline_colors (
+    name TEXT PRIMARY KEY,           -- 색상 이름 (예: "핑크", "파랑")
+    hex TEXT NOT NULL,               -- 색상 코드 (예: "#ff69b4")
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 에피소드 정보 테이블
+CREATE TABLE IF NOT EXISTS timeline_episodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,              -- 'manga' 또는 'anime'
+    episode_num INTEGER NOT NULL,    -- 화 번호
+    color TEXT,                      -- 색상 이름 (timeline_colors.name 참조)
+    notes TEXT,                      -- 메모/설명
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(type, episode_num)        -- type과 episode_num 조합은 고유
+);
+
+-- 에피소드-캐릭터 관계 테이블
+CREATE TABLE IF NOT EXISTS episode_characters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    episode_id INTEGER NOT NULL,     -- timeline_episodes.id 참조
+    character_id TEXT NOT NULL,      -- wiki_pages.title 참조 (캐릭터 문서 제목)
+    role TEXT NOT NULL,              -- 'main' (주연) 또는 'supporting' (조연)
+    FOREIGN KEY (episode_id) REFERENCES timeline_episodes(id) ON DELETE CASCADE,
+    UNIQUE(episode_id, character_id, role)
+);
+
+-- 타임라인 콘텐츠 테이블 (세계관 설명 텍스트)
+CREATE TABLE IF NOT EXISTS timeline_content (
+    id INTEGER PRIMARY KEY CHECK (id = 1), -- 단일 레코드만 허용
+    content TEXT,                    -- 세계관 설명 텍스트
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 기본 레코드 삽입
+INSERT OR IGNORE INTO timeline_content (id, content) VALUES (1, '');
+
+-- 인덱스 추가
+CREATE INDEX IF NOT EXISTS idx_timeline_episodes_type ON timeline_episodes(type);
+CREATE INDEX IF NOT EXISTS idx_episode_characters_character ON episode_characters(character_id);
+CREATE INDEX IF NOT EXISTS idx_episode_characters_role ON episode_characters(role);

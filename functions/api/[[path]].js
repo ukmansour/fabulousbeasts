@@ -1271,6 +1271,190 @@ export async function onRequest(context) {
         }
     }
 
+    // ===== 타임라인 API =====
+    
+    // GET /api/timeline/colors - 색상 목록 조회
+    if (request.method === "GET" && apiPath === "/timeline/colors") {
+        try {
+            const { results } = await env.DB.prepare("SELECT name, hex FROM timeline_colors ORDER BY created_at").all();
+            return new Response(JSON.stringify(results), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify([]), { headers: corsHeaders });
+        }
+    }
+
+    // POST /api/timeline/colors - 색상 추가
+    if (request.method === "POST" && apiPath === "/timeline/colors") {
+        try {
+            const { name, hex } = await request.json();
+            if (!name || !hex) {
+                return new Response(JSON.stringify({ error: "Missing name or hex" }), { status: 400, headers: corsHeaders });
+            }
+            
+            await env.DB.prepare("INSERT OR REPLACE INTO timeline_colors (name, hex) VALUES (?, ?)").bind(name, hex).run();
+            return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
+        }
+    }
+
+    // DELETE /api/timeline/colors/:name - 색상 삭제
+    if (request.method === "DELETE" && apiPath.startsWith("/timeline/colors/")) {
+        try {
+            const name = decodeURIComponent(apiPath.split("/").pop());
+            await env.DB.prepare("DELETE FROM timeline_colors WHERE name = ?").bind(name).run();
+            return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
+        }
+    }
+
+    // GET /api/timeline/episodes - 에피소드 목록 조회
+    if (request.method === "GET" && apiPath === "/timeline/episodes") {
+        try {
+            const { results } = await env.DB.prepare(`
+                SELECT e.id, e.type, e.episode_num, e.color, e.notes,
+                    GROUP_CONCAT(CASE WHEN ec.role = 'main' THEN ec.character_id END) as main_characters,
+                    GROUP_CONCAT(CASE WHEN ec.role = 'supporting' THEN ec.character_id END) as supporting_characters
+                FROM timeline_episodes e
+                LEFT JOIN episode_characters ec ON e.id = ec.episode_id
+                GROUP BY e.id
+                ORDER BY e.type, e.episode_num
+            `).all();
+            
+            // JSON 배열로 변환
+            const episodes = results.map(ep => ({
+                ...ep,
+                main_characters: ep.main_characters ? ep.main_characters.split(',') : [],
+                supporting_characters: ep.supporting_characters ? ep.supporting_characters.split(',') : []
+            }));
+            
+            return new Response(JSON.stringify(episodes), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify([]), { headers: corsHeaders });
+        }
+    }
+
+    // POST /api/timeline/episodes - 에피소드 저장
+    if (request.method === "POST" && apiPath === "/timeline/episodes") {
+        try {
+            const { type, episode_num, color, notes, main_characters, supporting_characters } = await request.json();
+            if (!type || !episode_num) {
+                return new Response(JSON.stringify({ error: "Missing type or episode_num" }), { status: 400, headers: corsHeaders });
+            }
+
+            // 에피소드 저장
+            await env.DB.prepare(`
+                INSERT INTO timeline_episodes (type, episode_num, color, notes)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(type, episode_num) DO UPDATE SET
+                    color = excluded.color,
+                    notes = excluded.notes,
+                    updated_at = CURRENT_TIMESTAMP
+            `).bind(type, episode_num, color || null, notes || null).run();
+
+            // 에피소드 ID 조회
+            const episode = await env.DB.prepare("SELECT id FROM timeline_episodes WHERE type = ? AND episode_num = ?").bind(type, episode_num).first();
+            const episodeId = episode.id;
+
+            // 기존 캐릭터 관계 삭제
+            await env.DB.prepare("DELETE FROM episode_characters WHERE episode_id = ?").bind(episodeId).run();
+
+            // 주연 캐릭터 추가
+            if (main_characters && main_characters.length > 0) {
+                for (const charId of main_characters) {
+                    await env.DB.prepare("INSERT INTO episode_characters (episode_id, character_id, role) VALUES (?, ?, 'main')").bind(episodeId, charId).run();
+                }
+            }
+
+            // 조연 캐릭터 추가
+            if (supporting_characters && supporting_characters.length > 0) {
+                for (const charId of supporting_characters) {
+                    await env.DB.prepare("INSERT INTO episode_characters (episode_id, character_id, role) VALUES (?, ?, 'supporting')").bind(episodeId, charId).run();
+                }
+            }
+
+            // 주연 캐릭터의 인포박스 업데이트 (주요 등장화)
+            if (main_characters && main_characters.length > 0) {
+                for (const charId of main_characters) {
+                    try {
+                        // 캐릭터 문서 조회
+                        const char = await env.DB.prepare("SELECT custom_info FROM wiki_pages WHERE title = ?").bind(charId).first();
+                        if (char) {
+                            let customInfo = [];
+                            try {
+                                customInfo = char.custom_info ? JSON.parse(char.custom_info) : [];
+                            } catch (e) {}
+
+                            // 주요 등장화 찾기
+                            let appearanceIndex = customInfo.findIndex(item => item.key === '주요 등장화');
+                            
+                            // 모든 주연 에피소드 조회
+                            const { results: mainEpisodes } = await env.DB.prepare(`
+                                SELECT e.type, e.episode_num
+                                FROM episode_characters ec
+                                JOIN timeline_episodes e ON ec.episode_id = e.id
+                                WHERE ec.character_id = ? AND ec.role = 'main'
+                                ORDER BY e.type, e.episode_num
+                            `).bind(charId).all();
+
+                            // 에피소드 번호 목록 생성
+                            const episodeNumbers = mainEpisodes.map(ep => ep.episode_num).join(', ');
+
+                            if (appearanceIndex >= 0) {
+                                // 기존 항목 업데이트
+                                customInfo[appearanceIndex].value = episodeNumbers;
+                            } else {
+                                // 새 항목 추가
+                                customInfo.push({ key: '주요 등장화', value: episodeNumbers });
+                            }
+
+                            // 캐릭터 문서 업데이트
+                            await env.DB.prepare("UPDATE wiki_pages SET custom_info = ? WHERE title = ?").bind(JSON.stringify(customInfo), charId).run();
+                        }
+                    } catch (e) {
+                        console.error('캐릭터 인포박스 업데이트 실패:', charId, e);
+                    }
+                }
+            }
+
+            return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
+        }
+    }
+
+    // GET /api/timeline/content - 타임라인 콘텐츠 조회
+    if (request.method === "GET" && apiPath === "/timeline/content") {
+        try {
+            const result = await env.DB.prepare("SELECT content FROM timeline_content WHERE id = 1").first();
+            return new Response(JSON.stringify({ content: result?.content || '' }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ content: '' }), { headers: corsHeaders });
+        }
+    }
+
+    // POST /api/timeline/content - 타임라인 콘텐츠 저장
+    if (request.method === "POST" && apiPath === "/timeline/content") {
+        try {
+            const { content } = await request.json();
+            await env.DB.prepare("INSERT OR REPLACE INTO timeline_content (id, content, updated_at) VALUES (1, ?, CURRENT_TIMESTAMP)").bind(content || '').run();
+            return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
+        }
+    }
+
+    // GET /api/characters/list - 캐릭터 목록 조회 (타임라인용)
+    if (request.method === "GET" && apiPath === "/characters/list") {
+        try {
+            const { results } = await env.DB.prepare("SELECT title as id, name as name_ko, category FROM wiki_pages WHERE category = '캐릭터' ORDER BY name").all();
+            return new Response(JSON.stringify(results), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify([]), { headers: corsHeaders });
+        }
+    }
+
     // 404: Not Found
     return new Response(JSON.stringify({ error: "Not Found" }), { status: 404, headers: corsHeaders });
 }
