@@ -288,18 +288,16 @@ function enterEditMode() {
         document.getElementById('episode-color').value = currentEpisodeData.color;
     }
     
-    // 캐릭터 선택
+    // 캐릭터 선택 (체크박스)
     if (currentEpisodeData.main_characters) {
-        const mainSelect = document.getElementById('main-characters');
-        Array.from(mainSelect.options).forEach(opt => {
-            opt.selected = currentEpisodeData.main_characters.includes(opt.value);
+        document.querySelectorAll('.char-checkbox-main').forEach(checkbox => {
+            checkbox.checked = currentEpisodeData.main_characters.includes(checkbox.value);
         });
     }
     
     if (currentEpisodeData.supporting_characters) {
-        const suppSelect = document.getElementById('supporting-characters');
-        Array.from(suppSelect.options).forEach(opt => {
-            opt.selected = currentEpisodeData.supporting_characters.includes(opt.value);
+        document.querySelectorAll('.char-checkbox-supp').forEach(checkbox => {
+            checkbox.checked = currentEpisodeData.supporting_characters.includes(checkbox.value);
         });
     }
 }
@@ -336,19 +334,44 @@ function renderColorOptions() {
 
 // 캐릭터 옵션 렌더링
 function renderCharacterOptions() {
-    const mainSelect = document.getElementById('main-characters');
-    const suppSelect = document.getElementById('supporting-characters');
+    const mainContainer = document.getElementById('main-characters');
+    const suppContainer = document.getElementById('supporting-characters');
+    
+    mainContainer.innerHTML = '';
+    suppContainer.innerHTML = '';
+    
+    if (characters.length === 0) {
+        mainContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem;">캐릭터가 없습니다.</p>';
+        suppContainer.innerHTML = '<p style="color: #999; font-size: 0.85rem;">캐릭터가 없습니다.</p>';
+        return;
+    }
     
     characters.forEach(char => {
-        const mainOpt = document.createElement('option');
-        mainOpt.value = char.title; // title을 ID로 사용
-        mainOpt.textContent = char.name || char.title;
-        mainSelect.appendChild(mainOpt);
+        // 주연 체크박스
+        const mainLabel = document.createElement('label');
+        mainLabel.style.display = 'block';
+        mainLabel.style.padding = '0.3rem';
+        mainLabel.style.cursor = 'pointer';
+        mainLabel.onmouseenter = function() { this.style.background = '#f8f9fa'; };
+        mainLabel.onmouseleave = function() { this.style.background = 'transparent'; };
+        mainLabel.innerHTML = `
+            <input type="checkbox" class="char-checkbox-main" value="${char.title}" style="margin-right: 0.5rem;">
+            <span style="font-size: 0.9rem;">${char.name || char.title}</span>
+        `;
+        mainContainer.appendChild(mainLabel);
         
-        const suppOpt = document.createElement('option');
-        suppOpt.value = char.title;
-        suppOpt.textContent = char.name || char.title;
-        suppSelect.appendChild(suppOpt);
+        // 조연 체크박스
+        const suppLabel = document.createElement('label');
+        suppLabel.style.display = 'block';
+        suppLabel.style.padding = '0.3rem';
+        suppLabel.style.cursor = 'pointer';
+        suppLabel.onmouseenter = function() { this.style.background = '#f8f9fa'; };
+        suppLabel.onmouseleave = function() { this.style.background = 'transparent'; };
+        suppLabel.innerHTML = `
+            <input type="checkbox" class="char-checkbox-supp" value="${char.title}" style="margin-right: 0.5rem;">
+            <span style="font-size: 0.9rem;">${char.name || char.title}</span>
+        `;
+        suppContainer.appendChild(suppLabel);
     });
 }
 
@@ -364,11 +387,9 @@ async function saveEpisode(e) {
     const color = document.getElementById('episode-color').value;
     const content = document.getElementById('episode-content').value;
     
-    const mainSelect = document.getElementById('main-characters');
-    const mainChars = Array.from(mainSelect.selectedOptions).map(opt => opt.value);
-    
-    const suppSelect = document.getElementById('supporting-characters');
-    const suppChars = Array.from(suppSelect.selectedOptions).map(opt => opt.value);
+    // 체크박스에서 선택된 캐릭터 수집
+    const mainChars = Array.from(document.querySelectorAll('.char-checkbox-main:checked')).map(cb => cb.value);
+    const suppChars = Array.from(document.querySelectorAll('.char-checkbox-supp:checked')).map(cb => cb.value);
     
     const data = {
         type: episodeType,
