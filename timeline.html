@@ -50,12 +50,12 @@
             </div>
         </section>
 
-        <!-- 색상 팔레트 관리 (관리자만) -->
-        <section class="timeline-section" id="color-management-section" style="display: none;">
-            <h2 class="section-title">색상 관리 (관리자 전용)</h2>
+        <!-- 색상 팔레트 관리 -->
+        <section class="timeline-section" id="color-management-section">
+            <h2 class="section-title">색상 관리</h2>
             <div class="color-palette">
                 <div id="color-list"></div>
-                <div class="color-add-form">
+                <div class="color-add-form" id="color-add-form">
                     <input type="text" id="color-name" placeholder="색 이름 (예: 핑크)">
                     <input type="color" id="color-value" value="#ff69b4">
                     <button id="add-color-btn">색상 추가</button>
@@ -63,8 +63,8 @@
             </div>
         </section>
 
-        <!-- 텍스트 콘텐츠 편집 영역 (관리자만) -->
-        <section class="timeline-section" id="content-edit-section" style="display: none;">
+        <!-- 텍스트 콘텐츠 편집 영역 -->
+        <section class="timeline-section" id="content-edit-section">
             <h2 class="section-title">세계관 설명</h2>
             <div class="content-editor">
                 <textarea id="timeline-content" placeholder="여기에 세계관 설명을 작성하세요..."></textarea>

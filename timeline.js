@@ -56,19 +56,39 @@ onAuthStateChanged(auth, async (user) => {
         }
     }
     
-    // 관리자 전용 섹션 표시
-    updateAdminSections();
+    // 관리자 여부에 따라 UI 업데이트
+    updateAdminUI();
 });
 
-function updateAdminSections() {
-    const colorSection = document.getElementById('color-management-section');
+function updateAdminUI() {
+    const colorAddForm = document.getElementById('color-add-form');
     const contentSection = document.getElementById('content-edit-section');
     
     if (isAdmin) {
-        if (colorSection) colorSection.style.display = 'block';
-        if (contentSection) contentSection.style.display = 'block';
+        if (colorAddForm) colorAddForm.style.display = 'flex';
+        if (contentSection) {
+            contentSection.innerHTML = `
+                <h2 class="section-title">세계관 설명</h2>
+                <div class="content-editor">
+                    <textarea id="timeline-content" placeholder="여기에 세계관 설명을 작성하세요..."></textarea>
+                    <button id="save-content-btn">저장</button>
+                </div>
+            `;
+            // 저장 버튼 이벤트 재등록
+            document.getElementById('save-content-btn').addEventListener('click', async () => {
+                const content = document.getElementById('timeline-content').value;
+                const success = await saveTimelineContent(content);
+                if (success) {
+                    alert('저장되었습니다!');
+                } else {
+                    alert('저장 실패');
+                }
+            });
+            // 콘텐츠 로드
+            loadTimelineContent();
+        }
     } else {
-        if (colorSection) colorSection.style.display = 'none';
+        if (colorAddForm) colorAddForm.style.display = 'none';
         if (contentSection) contentSection.style.display = 'none';
     }
 }
@@ -472,7 +492,7 @@ function initEventListeners() {
     // 색상 추가
     document.getElementById('add-color-btn').addEventListener('click', async () => {
         if (!isAdmin) {
-            alert('색상 추가는 관리자만 가능합니다.');
+            alert('색상 추가는 관리자만 가능합니다. 로그인 후 이용해주세요.');
             return;
         }
         
@@ -492,22 +512,6 @@ function initEventListeners() {
             alert('색상이 추가되었습니다!');
         } else {
             alert('색상 추가 실패');
-        }
-    });
-    
-    // 콘텐츠 저장
-    document.getElementById('save-content-btn').addEventListener('click', async () => {
-        if (!isAdmin) {
-            alert('세계관 설명 편집은 관리자만 가능합니다.');
-            return;
-        }
-        
-        const content = document.getElementById('timeline-content').value;
-        const success = await saveTimelineContent(content);
-        if (success) {
-            alert('저장되었습니다!');
-        } else {
-            alert('저장 실패');
         }
     });
     
