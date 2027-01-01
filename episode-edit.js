@@ -158,6 +158,13 @@ async function loadCharacters() {
             // 모든 문서를 캐릭터 목록으로 사용 (필터링 제거)
             characters = allData;
             
+            // 한글 초성순으로 정렬
+            characters.sort((a, b) => {
+                const nameA = (a.name || a.title || '').trim();
+                const nameB = (b.name || b.title || '').trim();
+                return nameA.localeCompare(nameB, 'ko-KR');
+            });
+            
             console.log('Total characters available:', characters.length);
             console.log('Character names:', characters.slice(0, 10).map(c => c.name || c.title));
         } else {
