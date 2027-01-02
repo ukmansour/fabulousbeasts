@@ -344,10 +344,16 @@ async function loadMainEpisodes(characterId) {
                 
                 let html = '';
                 if (manga.length > 0) {
-                    html += `<div style="margin-bottom: 4px;"><strong style="color: var(--primary-color);">만화:</strong> ${manga.join(', ')}화</div>`;
+                    const mangaLinks = manga.map(num => 
+                        `<a href="episode-edit.html?type=manga&episode=${num}" style="color: var(--primary-color); text-decoration: none; font-weight: 600; border-bottom: 1px solid var(--primary-color); transition: all 0.2s;" onmouseover="this.style.backgroundColor='var(--primary-light)'" onmouseout="this.style.backgroundColor='transparent'">${num}</a>`
+                    ).join(', ');
+                    html += `<div style="margin-bottom: 4px;"><strong style="color: var(--primary-color);">만화:</strong> ${mangaLinks}화</div>`;
                 }
                 if (anime.length > 0) {
-                    html += `<div><strong style="color: var(--primary-color);">애니:</strong> ${anime.join(', ')}화</div>`;
+                    const animeLinks = anime.map(num => 
+                        `<a href="episode-edit.html?type=anime&episode=${num}" style="color: var(--primary-color); text-decoration: none; font-weight: 600; border-bottom: 1px solid var(--primary-color); transition: all 0.2s;" onmouseover="this.style.backgroundColor='var(--primary-light)'" onmouseout="this.style.backgroundColor='transparent'">${num}</a>`
+                    ).join(', ');
+                    html += `<div><strong style="color: var(--primary-color);">애니:</strong> ${animeLinks}화</div>`;
                 }
                 
                 content.innerHTML = html;
