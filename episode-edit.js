@@ -74,9 +74,10 @@ onAuthStateChanged(auth, async (user) => {
 
 // 초기화
 (async () => {
-    // 제목 설정
+    // 제목 설정 (클릭 가능하게)
     const typeText = episodeType === 'manga' ? '만화' : '애니';
-    document.getElementById('episode-title').textContent = `${typeText} ${episodeNum}화`;
+    const titleEl = document.getElementById('episode-title');
+    titleEl.innerHTML = `<a href="${episodeType === 'manga' ? 'manga.html?chapter=' + episodeNum : 'watch.html'}" style="color: #212529; text-decoration: none; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#495057'" onmouseout="this.style.color='#212529'">${typeText} ${episodeNum}화</a>`;
     document.title = `${typeText} ${episodeNum}화 - 유수언`;
     
     // 데이터 로드
@@ -211,14 +212,16 @@ async function loadEpisodeData() {
 
 // 읽기 모드 렌더링
 function renderViewMode() {
-    // 제목 표시 (커스텀 제목이 있으면 우선 사용)
+    // 제목 표시 (커스텀 제목이 있으면 우선 사용) - 클릭 가능
     const typeText = episodeType === 'manga' ? '만화' : '애니';
     const titleEl = document.getElementById('episode-title');
+    const viewUrl = episodeType === 'manga' ? `manga.html?chapter=${episodeNum}` : 'watch.html';
+    
     if (currentEpisodeData.title) {
-        titleEl.textContent = `제${episodeNum}화: ${currentEpisodeData.title}`;
+        titleEl.innerHTML = `<a href="${viewUrl}" style="color: #212529; text-decoration: none; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#495057'" onmouseout="this.style.color='#212529'">제${episodeNum}화: ${currentEpisodeData.title}</a>`;
         document.title = `제${episodeNum}화: ${currentEpisodeData.title} - 유수언`;
     } else {
-        titleEl.textContent = `${typeText} ${episodeNum}화`;
+        titleEl.innerHTML = `<a href="${viewUrl}" style="color: #212529; text-decoration: none; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#495057'" onmouseout="this.style.color='#212529'">${typeText} ${episodeNum}화</a>`;
         document.title = `${typeText} ${episodeNum}화 - 유수언`;
     }
     
