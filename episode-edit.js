@@ -13,6 +13,10 @@ let characters = [];
 let currentEpisodeData = null;
 let isEditMode = false;
 
+// 선택된 캐릭터 추적 (검색 중에도 유지)
+let selectedMainCharacters = new Set();
+let selectedSuppCharacters = new Set();
+
 // 권한 확인
 onAuthStateChanged(auth, async (user) => {
     currentUser = user;
@@ -386,6 +390,10 @@ function enterEditMode() {
     
     isEditMode = true;
     
+    // 선택된 캐릭터 Set 초기화 (DB에서 로드된 데이터로)
+    selectedMainCharacters = new Set(currentEpisodeData.main_characters || []);
+    selectedSuppCharacters = new Set(currentEpisodeData.supporting_characters || []);
+    
     // 모드 전환
     document.getElementById('view-mode').style.display = 'none';
     document.getElementById('edit-form').style.display = 'block';
@@ -455,9 +463,13 @@ function renderCharacterOptions(filterMain = '', filterSupp = '') {
     
     console.log('Rendering character options, characters:', characters.length);
     
-    // 현재 체크된 캐릭터들 저장
-    const checkedMain = Array.from(document.querySelectorAll('.char-checkbox-main:checked')).map(cb => cb.value);
-    const checkedSupp = Array.from(document.querySelectorAll('.char-checkbox-supp:checked')).map(cb => cb.value);
+    // 현재 체크된 캐릭터들을 Set에 저장 (모든 체크박스 확인)
+    document.querySelectorAll('.char-checkbox-main:checked').forEach(cb => {
+        selectedMainCharacters.add(cb.value);
+    });
+    document.querySelectorAll('.char-checkbox-supp:checked').forEach(cb => {
+        selectedSuppCharacters.add(cb.value);
+    });
     
     mainContainer.innerHTML = '';
     suppContainer.innerHTML = '';
@@ -498,10 +510,17 @@ function renderCharacterOptions(filterMain = '', filterSupp = '') {
             checkbox.value = char.title;
             checkbox.style.marginRight = '0.5rem';
             
-            // 체크 상태 복원
-            if (checkedMain.includes(char.title) || (currentEpisodeData.main_characters && currentEpisodeData.main_characters.includes(char.title))) {
-                checkbox.checked = true;
-            }
+            // Set에 있는지 확인하여 체크 상태 복원
+            checkbox.checked = selectedMainCharacters.has(char.title);
+            
+            // 체크박스 변경 시 Set 업데이트
+            checkbox.onchange = function() {
+                if (this.checked) {
+                    selectedMainCharacters.add(char.title);
+                } else {
+                    selectedMainCharacters.delete(char.title);
+                }
+            };
             
             const span = document.createElement('span');
             span.style.fontSize = '0.9rem';
@@ -531,10 +550,17 @@ function renderCharacterOptions(filterMain = '', filterSupp = '') {
             checkbox.value = char.title;
             checkbox.style.marginRight = '0.5rem';
             
-            // 체크 상태 복원
-            if (checkedSupp.includes(char.title) || (currentEpisodeData.supporting_characters && currentEpisodeData.supporting_characters.includes(char.title))) {
-                checkbox.checked = true;
-            }
+            // Set에 있는지 확인하여 체크 상태 복원
+            checkbox.checked = selectedSuppCharacters.has(char.title);
+            
+            // 체크박스 변경 시 Set 업데이트
+            checkbox.onchange = function() {
+                if (this.checked) {
+                    selectedSuppCharacters.add(char.title);
+                } else {
+                    selectedSuppCharacters.delete(char.title);
+                }
+            };
             
             const span = document.createElement('span');
             span.style.fontSize = '0.9rem';
@@ -560,9 +586,9 @@ async function saveEpisode(e) {
     const color = document.getElementById('episode-color').value;
     const content = document.getElementById('episode-content').value;
     
-    // 체크박스에서 선택된 캐릭터 수집
-    const mainChars = Array.from(document.querySelectorAll('.char-checkbox-main:checked')).map(cb => cb.value);
-    const suppChars = Array.from(document.querySelectorAll('.char-checkbox-supp:checked')).map(cb => cb.value);
+    // Set에서 선택된 캐릭터 수집 (Set을 배열로 변환)
+    const mainChars = Array.from(selectedMainCharacters);
+    const suppChars = Array.from(selectedSuppCharacters);
     
     const data = {
         type: episodeType,
