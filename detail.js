@@ -315,7 +315,7 @@ function renderInfobox(data) {
                         birthdayHtml += `</td></tr>`;
                         return birthdayHtml;
                     })()}
-                    ${data.customInfo && Array.isArray(data.customInfo) ? data.customInfo.map(field => `<tr><th style="background:#f4f4f4; padding:5px; border:1px solid #eee; text-align:left;">${field.key.replace(/</g, '&lt;')}</th><td style="padding:5px; border:1px solid #eee;">${applyInlineWithChapterLinks(field.value)}</td></tr>`).join('') : ''}
+                    ${data.customInfo && Array.isArray(data.customInfo) ? data.customInfo.filter(field => field.key !== '주요 등장화' && field.key !== '주요등장화' && field.key !== '주요등장').map(field => `<tr><th style="background:#f4f4f4; padding:5px; border:1px solid #eee; text-align:left;">${field.key.replace(/</g, '&lt;')}</th><td style="padding:5px; border:1px solid #eee;">${applyInlineWithChapterLinks(field.value)}</td></tr>`).join('') : ''}
                     <tr id="main-episodes-row" style="display:none;"><th style="background:#f4f4f4; padding:5px; border:1px solid #eee; text-align:left;">주요등장</th><td style="padding:5px; border:1px solid #eee;"><div id="main-episodes-content">로딩 중...</div></td></tr>
                 </table>
                 ${galleryHTML}
